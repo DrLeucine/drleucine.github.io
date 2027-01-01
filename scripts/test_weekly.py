@@ -1,0 +1,151 @@
+"""Check that visitor suggestions reach the vault only after a yes, and never as code. Run: uv run --with pytest --with pyyaml pytest scripts"""
+
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+import weekly
+from build_books import frontmatter, load_book
+
+DUNE = {"isbn": "9780441172719", "title": "Dune: Messiah", "author": "Frank Herbert", "times": 2}
+ZERO = {"isbn": "9780140296471", "title": "Zero", "author": "Charles Seife", "times": 1}
+
+
+@pytest.fixture
+def vault(tmp_path: Path) -> Path:
+    library = tmp_path / "4. Books"
+    library.mkdir()
+    (library / "Zero.md").write_text("---\ntags: [book]\nGrade: 9/10\n---\nmy own words\n", encoding="utf-8")
+    return tmp_path
+
+
+def review(vault: Path, monkeypatch: pytest.MonkeyPatch, rows: list[dict], answer: str) -> tuple[list[str], list[str]]:
+    """Run one review against a fake database, and return the questions asked and the SQL sent."""
+    asked, sent = [], []
+    monkeypatch.setattr(weekly, "database", lambda sql: sent.append(sql) or (rows if sql.startswith("SELECT") else []))
+    monkeypatch.setattr("builtins.input", lambda question: asked.append(question) or answer)
+    weekly.review_suggestions(vault)
+    return asked, sent
+
+
+def notes(vault: Path) -> list[str]:
+    return sorted(str(path.relative_to(vault)) for path in vault.rglob("*") if path.is_file())
+
+
+def test_yes_adds_one_to_read_note(vault, monkeypatch):
+    _, sent = review(vault, monkeypatch, [DUNE], "y")
+    assert notes(vault) == ["4. Books/Dune Messiah.md", "4. Books/Zero.md"]
+    book = load_book(vault / "4. Books/Dune Messiah.md")
+    assert (book.title, book.author, book.score, book.votable) == ("Dune: Messiah", "Frank Herbert", None, True)
+    assert DUNE["isbn"] in book.cover and DUNE["isbn"] in sent[-1]
+
+
+def test_no_adds_nothing_and_is_remembered(vault, monkeypatch):
+    _, sent = review(vault, monkeypatch, [DUNE], "")
+    assert notes(vault) == ["4. Books/Zero.md"]
+    assert sent[-1].startswith("UPDATE suggestions SET decided = 1") and DUNE["isbn"] in sent[-1]
+
+
+def test_a_book_already_in_the_vault_is_not_asked_about(vault, monkeypatch):
+    asked, _ = review(vault, monkeypatch, [ZERO], "y")
+    assert asked == [] and notes(vault) == ["4. Books/Zero.md"]
+
+
+def test_a_hostile_title_cannot_leave_the_folder_or_carry_code(vault, monkeypatch):
+    bad = "../../.obsidian/x <%* tp.system.run() %> `$= dv.pages()` [[Link]] \x1b[31m\n---\n# ![](http://a.b)"
+    asked, _ = review(vault, monkeypatch, [{**DUNE, "title": bad, "author": bad}], "y")
+    (added,) = [name for name in notes(vault) if name != "4. Books/Zero.md"]
+    assert added.startswith("4. Books/") and added.count("/") == 1 and not added.startswith("4. Books/.")
+    text = (vault / added).read_text(encoding="utf-8")
+    assert not any(mark in text + asked[0].replace("[y/N]", "") for mark in ("<", ">", "%", "`", "$", "[[", "\x1b", "#", "../"))
+    assert text.count("---") == 2 and text.endswith("---\n")
+    assert frontmatter(vault / added)["tags"] == ["book", "wanttoread"]
+
+
+def test_an_existing_note_is_never_overwritten(vault, monkeypatch):
+    mine = vault / "4. Books/Dune Messiah.md"
+    mine.write_text("a draft with no properties\n", encoding="utf-8")
+    review(vault, monkeypatch, [DUNE], "y")
+    assert mine.read_text(encoding="utf-8") == "a draft with no properties\n"
+
+
+def test_a_malformed_isbn_never_reaches_the_database_command(vault, monkeypatch):
+    asked, sent = review(vault, monkeypatch, [{**DUNE, "isbn": "1'); DROP TABLE votes; --"}], "y")
+    assert asked == [] and len(sent) == 1
+
+
+def test_accents_written_as_separate_marks_are_kept(vault, monkeypatch):
+    (vault / "4. Books/Les misérables.md").write_text("---\ntags: [book, wanttoread]\n---\n", encoding="utf-8")
+    asked, _ = review(vault, monkeypatch, [{**DUNE, "title": "Les mise\u0301rables"}], "y")
+    assert asked == []
+    assert weekly.clean("हिन्दी") == "हिन्दी"
+
+
+def test_a_pile_of_accents_still_gives_a_note(vault, monkeypatch):
+    review(vault, monkeypatch, [{**DUNE, "title": "Good Book" + "\u0301" * 60}], "y")
+    assert len(notes(vault)) == 2
+
+
+@pytest.fixture
+def site(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Make a small website repository whose build adds one book, with the network steps faked."""
+    site = tmp_path / "site"
+    (site / "scripts").mkdir(parents=True)
+    (site / "worker").mkdir()
+    for name in [*weekly.GENERATED, "index.html"]:
+        (site / name).write_text("old\n", encoding="utf-8")
+    build = f"from pathlib import Path\nfor name in {weekly.GENERATED}: Path({str(site)!r}, name).write_text('<h3>New</h3>')\n"
+    (site / "scripts/build_books.py").write_text(build, encoding="utf-8")
+    run(site, "init", "-q", "-b", "master")
+    run(site, "add", ".")
+    run(site, "commit", "-S", "-qm", "start")
+    run(site, "update-ref", "refs/remotes/origin/master", "HEAD")
+    real = weekly.git
+    monkeypatch.setattr(weekly, "SITE", site)
+    monkeypatch.setattr(weekly, "git", lambda *args: "" if args[0] in ("fetch", "push") else real(*args))
+    monkeypatch.setattr(weekly, "WRANGLER", ["true"])
+    monkeypatch.setattr(weekly, "review_suggestions", lambda vault: None)
+    monkeypatch.setattr(sys, "argv", ["weekly.py"])
+    return site
+
+
+def run(site: Path, *args: str) -> str:
+    return subprocess.run(["git", *args], cwd=site, check=True, capture_output=True, text=True).stdout
+
+
+def test_publish_commits_only_the_generated_files(site, monkeypatch):
+    monkeypatch.setattr("builtins.input", lambda question: "y")
+    weekly.main()
+    assert run(site, "show", "--name-only", "--format=").split() == sorted(weekly.GENERATED)
+
+
+@pytest.mark.parametrize("command", [("add", "index.html"), ("commit", "-S", "-qm", "wip: not ready", "index.html")])
+def test_work_done_while_the_question_waits_is_not_published(site, monkeypatch, command):
+    def do_my_own_work(question: str) -> str:
+        (site / "index.html").write_text("mine\n", encoding="utf-8")
+        run(site, *command)
+        return "y"
+
+    monkeypatch.setattr("builtins.input", do_my_own_work)
+    monkeypatch.setattr(weekly, "WRANGLER", ["false"])
+    with pytest.raises(SystemExit):
+        weekly.main()
+    assert (site / "index.html").read_text(encoding="utf-8") == "mine\n"
+    assert "update book lists" not in run(site, "log", "--format=%s")
+    assert run(site, "status", "--porcelain", *weekly.GENERATED) == ""
+
+
+def test_commits_that_are_not_online_stop_the_script(site, monkeypatch):
+    run(site, "commit", "-S", "-q", "--allow-empty", "-m", "wip: not ready")
+    monkeypatch.setattr("builtins.input", lambda question: pytest.fail("asked to publish"))
+    with pytest.raises(SystemExit, match="wip: not ready"):
+        weekly.main()
+
+
+def test_a_failed_deploy_leaves_the_next_run_a_clean_start(site, monkeypatch):
+    monkeypatch.setattr("builtins.input", lambda question: "y")
+    monkeypatch.setattr(weekly, "WRANGLER", ["false"])
+    with pytest.raises(subprocess.CalledProcessError):
+        weekly.main()
+    assert run(site, "status", "--porcelain") == ""

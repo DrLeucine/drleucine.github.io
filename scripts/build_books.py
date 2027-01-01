@@ -99,6 +99,12 @@ OPEN_LIBRARY = {
 READ, READING, NEXT = "Highest rated first", "Reading now", "Next up"
 
 
+def slug(title: str) -> str:
+    """Reduce a title to plain letters, digits and hyphens, so spelling details do not matter."""
+    plain = unicodedata.normalize("NFKD", title).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "-", plain.replace("'", "").lower()).strip("-")
+
+
 @dataclass
 class Book:
     title: str
@@ -115,8 +121,7 @@ class Book:
     @property
     def slug(self) -> str:
         """Return a plain key for spotting the same book in two folders."""
-        plain = unicodedata.normalize("NFKD", self.title).encode("ascii", "ignore").decode()
-        return re.sub(r"[^a-z0-9]+", "-", plain.replace("'", "").lower()).strip("-")
+        return slug(self.title)
 
     @property
     def votable(self) -> bool:

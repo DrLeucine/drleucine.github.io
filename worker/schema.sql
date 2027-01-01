@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS suggestions (
   title TEXT NOT NULL,
   author TEXT NOT NULL,
   visitor TEXT NOT NULL,
-  day TEXT NOT NULL
+  day TEXT NOT NULL,
+  decided INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS suggestions_by_visitor ON suggestions (visitor, day);
