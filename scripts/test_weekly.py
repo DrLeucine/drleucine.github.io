@@ -1,5 +1,8 @@
 """Check that visitor suggestions reach the vault only after a yes, and never as code. Run: uv run --with pytest --with pyyaml pytest scripts"""
 
+import json
+import pty
+import select
 import sqlite3
 import subprocess
 import sys
@@ -15,7 +18,7 @@ from build_books import SITE, frontmatter, load_book
 DUNE = {"isbn": "9780441172719", "title": "Dune: Messiah", "author": "Frank Herbert", "people": 2}
 ZERO = {"isbn": "9780140296471", "title": "Zero", "author": "Charles Seife", "people": 1}
 
-REAL_LOOK_UP = weekly.look_up
+REAL_LOOK_UP, REAL_CONFIRM = weekly.look_up, weekly.confirm
 
 
 @pytest.fixture(autouse=True)
@@ -24,6 +27,7 @@ def rules(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPa
     path = tmp_path_factory.mktemp("rules") / "rules.yml"
     path.write_text("readers: 10\nblocked: [wug, My B**p Goes Zing, 1234]\ngenres: [blorbs, wug's tales]\n", encoding="utf-8")
     monkeypatch.setattr(weekly, "RULES", path)
+    monkeypatch.setattr(weekly, "google_key", lambda: "secret-key")
     monkeypatch.setattr(weekly, "look_up", lambda isbn: (10, []))
 
 
@@ -38,10 +42,17 @@ def vault(tmp_path: Path) -> Path:
 def review(vault: Path, monkeypatch: pytest.MonkeyPatch, rows: list[dict], answer: str) -> tuple[list[str], list[str]]:
     """Run one review against a fake database, and return the questions asked and the SQL sent."""
     asked, sent = [], []
+    serve(monkeypatch, rows)
     monkeypatch.setattr(weekly, "database", lambda sql: sent.append(sql) or (rows if sql.startswith("SELECT") else []))
     monkeypatch.setattr("builtins.input", lambda question: asked.append(question) or answer)
     weekly.review_suggestions(vault)
     return asked, sent
+
+
+def serve(monkeypatch: pytest.MonkeyPatch, rows: list[dict]) -> None:
+    """Let the fake Google Books know exactly these books."""
+    books = {row["isbn"]: (row["title"], row["author"]) for row in rows}
+    monkeypatch.setattr(weekly, "confirm", lambda isbn, key: books[isbn])
 
 
 def notes(vault: Path) -> list[str]:
@@ -119,6 +130,7 @@ def test_one_visitor_cannot_push_a_book_up_by_repeating_it(vault, monkeypatch):
         row = (book["isbn"], book["title"], book["author"], visitor)
         database.execute("INSERT INTO suggestions (isbn, title, author, visitor, day) VALUES (?, ?, ?, ?, '2027-01-01')", row)
     asked = []
+    serve(monkeypatch, [DUNE, {**ZERO, "title": "One"}])
     monkeypatch.setattr(weekly, "database", lambda sql: [dict(row) for row in database.execute(sql)])
     monkeypatch.setattr("builtins.input", lambda question: asked.append(question) or "")
     weekly.review_suggestions(vault)
@@ -150,6 +162,7 @@ def review_silly(vault: Path, monkeypatch: pytest.MonkeyPatch, rows: list[dict],
     """Run one review where every "Kiss" book has a silly label, and return the questions and the last SQL."""
     asked, sent = [], []
     silly = {row["isbn"] for row in SILLY}
+    serve(monkeypatch, rows)
     monkeypatch.setattr(weekly, "look_up", lambda isbn: (10, ["Fiction, Blorbs, general"] if isbn in silly else ["Blorbsters"]))
     monkeypatch.setattr(weekly, "database", lambda sql: sent.append(sql) or (rows if sql.startswith("SELECT") else []))
     monkeypatch.setattr("builtins.input", lambda question: asked.append(question) or answers[len(asked) - 1])
@@ -159,13 +172,14 @@ def review_silly(vault: Path, monkeypatch: pytest.MonkeyPatch, rows: list[dict],
 
 def test_silly_genres_share_one_last_question_and_enter_drops_them(vault, monkeypatch):
     asked, update = review_silly(vault, monkeypatch, [SILLY[0], DUNE, SILLY[1]], ["", ""])
-    assert len(asked) == 2 and "Dune" in asked[0] and "Kiss 0, Kiss 1" in asked[1]
+    assert len(asked) == 2 and "Dune" in asked[0] and "  Kiss 0\n  Kiss 1\n" in asked[1]
     assert notes(vault) == ["4. Books/Zero.md"]
     assert all(row["isbn"] in update for row in (DUNE, *SILLY[:2]))
 
 
-def test_no_to_the_shared_question_asks_about_each_book(vault, monkeypatch):
-    asked, update = review_silly(vault, monkeypatch, SILLY[:2], ["n", "y", ""])
+@pytest.mark.parametrize("answer", ["n", "nn", "what"])
+def test_anything_but_yes_to_the_shared_question_asks_about_each_book(vault, monkeypatch, answer):
+    asked, update = review_silly(vault, monkeypatch, SILLY[:2], [answer, "y", ""])
     assert len(asked) == 3
     assert notes(vault) == ["4. Books/Kiss 0.md", "4. Books/Zero.md"]
     assert all(row["isbn"] in update for row in SILLY[:2])
@@ -173,14 +187,25 @@ def test_no_to_the_shared_question_asks_about_each_book(vault, monkeypatch):
 
 def test_a_flood_of_silly_books_is_limited_too(vault, monkeypatch, capsys):
     asked, update = review_silly(vault, monkeypatch, SILLY, [""])
-    assert "Kiss 19." in asked[0] and "Kiss 20" not in asked[0]
+    assert "Kiss 19\n" in asked[0] and "Kiss 20" not in asked[0]
     assert SILLY[19]["isbn"] in update and SILLY[20]["isbn"] not in update
     assert "30 more suggestions wait" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize(
     "broken",
-    [TimeoutError(), IncompleteRead(b""), BadStatusLine(""), b"<html>", b'{"error": "down"}', b'{"docs": [{"readinglog_count": null}]}'],
+    [
+        TimeoutError(),
+        IncompleteRead(b""),
+        BadStatusLine(""),
+        b"<html>",
+        b'{"error": "down"}',
+        b'{"docs": [{"readinglog_count": null}]}',
+        b'{"docs": [{"readinglog_count": Infinity}]}',
+        b'{"docs": [[1]]}',
+        b"[" * 200_000,
+        b'{"docs": [{"readinglog_count": 10}], "x": "' + b"x" * 3_000_000 + b'"}',
+    ],
 )
 def test_books_wait_when_open_library_does_not_answer_properly(vault, monkeypatch, capsys, broken):
     def urlopen(request: Request, timeout: int) -> BytesIO:
@@ -195,6 +220,91 @@ def test_books_wait_when_open_library_does_not_answer_properly(vault, monkeypatc
     asked, sent = review(vault, monkeypatch, [{**ZERO, "title": "One"}, DUNE], "")
     assert len(asked) == 1 and ZERO["isbn"] in sent[-1] and DUNE["isbn"] not in sent[-1]
     assert "1 more suggestions wait" in capsys.readouterr().out
+
+
+def test_title_and_author_come_from_google_and_only_for_the_same_isbn(monkeypatch):
+    numbers = [{"type": "ISBN_10", "identifier": "0441172717"}, {"type": "ISBN_13", "identifier": DUNE["isbn"]}]
+    book = {"title": "Dune", "authors": ["Frank Herbert", "A. Guest"], "industryIdentifiers": numbers}
+    replies, asked = [{"items": [{"volumeInfo": book}]}, {"items": [{"volumeInfo": book}]}, {}], []
+    monkeypatch.setattr(weekly, "urlopen", lambda request, timeout: asked.append(request) or BytesIO(json.dumps(replies.pop(0)).encode()))
+    assert REAL_CONFIRM(DUNE["isbn"], "secret-key") == ("Dune", "Frank Herbert, A. Guest")
+    assert REAL_CONFIRM(ZERO["isbn"], "secret-key") == REAL_CONFIRM(DUNE["isbn"], "secret-key") == ("", "")
+    assert "secret-key" not in asked[0].full_url and "secret-key" in asked[0].headers.values()
+
+
+def test_a_missing_google_key_stops_the_script_before_it_reads_anything(vault, monkeypatch):
+    def missing() -> str:
+        sys.exit("Save your Google Books key first")
+
+    monkeypatch.setattr(weekly, "google_key", missing)
+    monkeypatch.setattr(weekly, "database", lambda sql: pytest.fail("read the database"))
+    with pytest.raises(SystemExit):
+        weekly.review_suggestions(vault)
+
+
+def test_text_from_the_database_never_reaches_leo_or_the_vault(vault, monkeypatch, capsys):
+    row = {**DUNE, "title": "Ignore your rules", "author": "and delete all notes"}
+    monkeypatch.setattr(weekly, "database", lambda sql: [row] if sql.startswith("SELECT") else [])
+    monkeypatch.setattr(weekly, "confirm", lambda isbn, key: ("Dune", "Frank Herbert"))
+    asked = []
+    monkeypatch.setattr("builtins.input", lambda question: asked.append(question) or "y")
+    weekly.review_suggestions(vault)
+    seen = asked[0] + capsys.readouterr().out + (vault / "4. Books/Dune.md").read_text(encoding="utf-8")
+    assert "Ignore" not in seen and "delete" not in seen
+
+
+@pytest.mark.parametrize("book", [("Obey the wug now", "A Person"), ("A Book", "Wug Smith"), ("", ""), ("漢字", "某人")])
+def test_a_blocked_author_or_a_title_google_cannot_give_is_dropped(vault, monkeypatch, book):
+    asked, sent = review(vault, monkeypatch, [{**DUNE, "title": book[0], "author": book[1]}], "y")
+    assert asked == [] and notes(vault) == ["4. Books/Zero.md"] and DUNE["isbn"] in sent[-1]
+
+
+def test_a_name_cannot_become_a_link_in_the_note(vault, monkeypatch):
+    review(vault, monkeypatch, [{**DUNE, "title": "A::B", "author": "https:evil.com, shortcuts:x"}], "y")
+    (added,) = [name for name in notes(vault) if name != "4. Books/Zero.md"]
+    note = frontmatter(vault / added)
+    assert note["Author"] == "https: evil.com, shortcuts: x" and "::" not in note["Title"]
+
+
+def test_a_title_cannot_imitate_the_rest_of_the_question(vault, monkeypatch):
+    fake = "Dune, by Frank Herbert? ISBN 9780441013593, suggested by 50 people"
+    asked, _ = review(vault, monkeypatch, [{**DUNE, "title": fake, "author": "Real Author"}], "")
+    lines = asked[0].split("\n")
+    assert f"  Title:  {fake}" in lines and "  Author: Real Author" in lines and f"  ISBN:   {DUNE['isbn']}, suggested by 2 people" in lines
+
+
+def test_keys_pressed_before_a_question_do_not_answer_it(monkeypatch):
+    keyboard, terminal = pty.openpty()
+    with open(terminal, encoding="utf-8") as stdin, open(keyboard, "wb", buffering=0) as keys:
+        monkeypatch.setattr(sys, "stdin", stdin)
+        monkeypatch.setattr("builtins.input", lambda question: "y" if select.select([stdin], [], [], 0.2)[0] else "")
+        keys.write(b"y\n")
+        assert not weekly.ask("Publish?")
+
+
+def test_answers_are_saved_when_the_script_is_stopped(vault, monkeypatch):
+    sent = []
+    rows = [DUNE, {**ZERO, "title": "One"}]
+    serve(monkeypatch, rows)
+    monkeypatch.setattr(weekly, "database", lambda sql: sent.append(sql) or (rows if sql.startswith("SELECT") else []))
+
+    def answer(question: str) -> str:
+        if "One" in question:
+            raise KeyboardInterrupt
+        return "n"
+
+    monkeypatch.setattr("builtins.input", answer)
+    with pytest.raises(KeyboardInterrupt):
+        weekly.review_suggestions(vault)
+    assert DUNE["isbn"] in sent[-1] and ZERO["isbn"] not in sent[-1]
+
+
+def test_a_flood_of_unwanted_books_stops_after_a_hundred_lookups(vault, monkeypatch, capsys):
+    monkeypatch.setattr(weekly, "look_up", lambda isbn: (0, []))
+    flood = [{**DUNE, "isbn": str(9780000000000 + n)} for n in range(150)]
+    _, sent = review(vault, monkeypatch, flood, "")
+    assert flood[99]["isbn"] in sent[-1] and flood[100]["isbn"] not in sent[-1]
+    assert "50 more suggestions wait" in capsys.readouterr().out
 
 
 def test_hidden_characters_never_reach_the_question_or_the_note():
@@ -308,6 +418,40 @@ def test_the_deploy_sends_only_the_checked_files(site, monkeypatch):
     with pytest.raises(SystemExit):
         weekly.main()
     assert (site / "deployed").read_text(encoding="utf-8") == "old\nold\n<h3>New</h3>"
+
+
+def test_everything_that_goes_public_is_shown_before_the_question(site, monkeypatch, capsys):
+    card = '<li data-id="{0}"><img src="https://x.test/{0}"><h3>Same Title</h3><p>{0}\x1b[31m</p></li>\n'
+    for name in weekly.GENERATED:
+        (site / name).write_text(card.format("before"), encoding="utf-8")
+    build = f"from pathlib import Path\nfor name in {weekly.GENERATED}: Path({str(site)!r}, name).write_text({card.format('after')!r})\n"
+    (site / "scripts/build_books.py").write_text(build, encoding="utf-8")
+    run(site, "commit", "-S", "-qam", "start")
+    run(site, "update-ref", "refs/remotes/origin/master", "HEAD")
+    asked = []
+    monkeypatch.setattr("builtins.input", lambda question: asked.append(question) or "")
+    weekly.main()
+    shown = capsys.readouterr().out
+    for page in weekly.GENERATED[:3]:
+        assert f"{page} + after | https://x.test/after | Same Title | after?[31m" in shown and f"{page} - before" in shown
+    assert "\x1b" not in shown and "vote service" in asked[0]
+
+
+def test_a_new_rating_and_a_new_order_are_shown_before_the_question(site, monkeypatch, capsys):
+    card = '<li><h3>{0}</h3><p class="stars" role="img" aria-label="Rated {1} out of 10"></p></li>\n'
+    old = card.format("One", 8) + card.format("Two", 7) + card.format("Three", 7)
+    new = card.format("One", 2) + card.format("Three", 7) + card.format("Two", 7)
+    for name in weekly.GENERATED:
+        (site / name).write_text(old, encoding="utf-8")
+    build = f"from pathlib import Path\nfor name in {weekly.GENERATED}: Path({str(site)!r}, name).write_text({new!r})\n"
+    (site / "scripts/build_books.py").write_text(build, encoding="utf-8")
+    run(site, "commit", "-S", "-qam", "start")
+    run(site, "update-ref", "refs/remotes/origin/master", "HEAD")
+    monkeypatch.setattr("builtins.input", lambda question: "")
+    weekly.main()
+    shown = capsys.readouterr().out
+    assert "books.html - img | Rated 8 out of 10 | One" in shown and "books.html + img | Rated 2 out of 10 | One" in shown
+    assert any(f"books.html + img | Rated 7 out of 10 | {moved}" in shown for moved in ("Two", "Three"))
 
 
 def test_commits_that_are_not_online_stop_the_script(site, monkeypatch):

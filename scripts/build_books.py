@@ -1,10 +1,11 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["pyyaml"]
+# dependencies = ["pyyaml==6.0.5"]
 # ///
 """Build books.html and to-read.html from the vault, reading note frontmatter only so no note text is published."""
 
 import argparse
+import itertools
 import json
 import re
 import sys
@@ -134,8 +135,11 @@ class Book:
 
 def frontmatter(path: Path) -> dict:
     """Parse the YAML block only, so the note body never enters the build."""
-    match = re.match(r"---\n(.*?)\n---", path.read_text(encoding="utf-8"), re.DOTALL)
-    return (yaml.safe_load(match[1]) or {}) if match else {}
+    first, *lines = path.read_text(encoding="utf-8").split("\n")
+    # An empty line means that the block was never closed, so what follows is the note itself.
+    block = list(itertools.takewhile(lambda line: line.strip() not in ("", "---"), lines))
+    closed = "".join(lines[len(block) :][:1]).rstrip() == "---"
+    return (yaml.safe_load("\n".join(block)) or {}) if first == "---" and closed else {}
 
 
 def isbn_cover(isbn: str) -> str:

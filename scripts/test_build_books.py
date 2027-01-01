@@ -1,6 +1,9 @@
 """Check what the book pages and the home page show. Run: uv run --with pytest --with pyyaml pytest scripts"""
 
+from pathlib import Path
+
 import build_books as bb
+import pytest
 
 HOME = f'<section id="writing">mine</section>\n{bb.START}\nold\n{bb.END}\n<section id="contact">mine too</section>\n'
 
@@ -43,3 +46,16 @@ def test_five_open_books_fit_and_a_sixth_stays_in_the_list():
     assert all(f"Open {n}" in home and f"Open {n}" in top and f"<h3>Open {n}</h3>" not in listed for n in range(1, 6))
     assert "Open 6" not in home and "Open 6" not in top and "<h3>Open 6</h3>" in listed
     assert "Want to read <span>2</span>" in page and "Books I want to read <span>2</span>" in home
+
+
+@pytest.mark.parametrize("start", ["---\n---\n", "---\n\n---\n", "---\nauthor: x\n\n", "---\n"])
+def test_note_text_is_never_read_as_properties(tmp_path: Path, start):
+    note = tmp_path / "Note.md"
+    note.write_text(f"{start}My thoughts\n\nTitle: PRIVATE\ntags: [book]\nGrade: 9/10\n\n---\nmore\n", encoding="utf-8")
+    assert "PRIVATE" not in str(bb.frontmatter(note)) and bb.load_book(note) is None
+
+
+def test_a_space_after_the_closing_line_does_not_lose_a_book(tmp_path: Path):
+    note = tmp_path / "Note.md"
+    note.write_text("---\ntags: [book]\nGrade: 9/10\n--- \nMy thoughts\n", encoding="utf-8")
+    assert bb.load_book(note).score == 9
