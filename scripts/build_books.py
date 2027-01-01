@@ -335,12 +335,13 @@ def render(page: str, read: list[Book], unread: list[Book]) -> str:
     top, waiting = open_now(unread)
     shown = read if on_read else waiting
     groups = [group(name, [b for b in shown if b.group == name]) for name in dict.fromkeys(b.group for b in shown)]
-    ways = [("group", "Score"), ("subject", "Subject")]
+    ways = [("group", "Score"), ("subject", "Subject")] if on_read else [("group", "Shelf"), ("votes", "Most votes")]
     buttons = "".join(
         f'<button type="button" data-by="{key}" aria-pressed="{str(key == "group").lower()}">{label}</button>'
         for key, label in ways
     )
-    arrange = f'<div class="arrange" role="group" aria-label="Arrange books"><span>Arrange by</span>{buttons}</div>'
+    hidden = "" if on_read else " hidden"  # the page shows it once it has the votes
+    arrange = f'<div class="arrange" role="group" aria-label="Arrange books"{hidden}><span>Arrange by</span>{buttons}</div>'
     values = {
         "FILE": "books.html" if on_read else "to-read.html",
         "TITLE": "Books I've read" if on_read else "Books I want to read",
@@ -351,7 +352,7 @@ def render(page: str, read: list[Book], unread: list[Book]) -> str:
         "SEARCH": "Search books I've read" if on_read else "Search books I want to read",
         "READING": opening(top),
         "PLATE": "ANTIBODY_1IGY" if on_read else "TCR_1AO7",
-        "ARRANGE": arrange if on_read else "",
+        "ARRANGE": arrange,
         "GROUPS": "\n".join(groups),
         "VOTES_API": "" if on_read else escape(VOTES_API),
         "SITE_KEY": "" if on_read else escape(TURNSTILE_SITE_KEY),

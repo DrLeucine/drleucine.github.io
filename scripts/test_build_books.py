@@ -59,3 +59,10 @@ def test_a_space_after_the_closing_line_does_not_lose_a_book(tmp_path: Path):
     note = tmp_path / "Note.md"
     note.write_text("---\ntags: [book]\nGrade: 9/10\n--- \nMy thoughts\n", encoding="utf-8")
     assert bb.load_book(note).score == 9
+
+
+def test_only_the_want_to_read_page_can_sort_by_votes():
+    button = 'data-by="votes"'
+    read, unread = bb.render("read", [], []), bb.render("unread", [], [])
+    assert button not in read and button in unread
+    assert 'aria-label="Arrange books" hidden>' in unread, "stays hidden until the vote service answers"

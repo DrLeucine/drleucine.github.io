@@ -269,7 +269,7 @@
   <div class="list">
     <div class="tools">
       <input id="search" type="search" placeholder="Search books I want to read" aria-label="Search books I want to read by title, author or subject" autocomplete="off">
-      
+      <div class="arrange" role="group" aria-label="Arrange books" hidden><span>Arrange by</span><button type="button" data-by="group" aria-pressed="true">Shelf</button><button type="button" data-by="votes" aria-pressed="false">Most votes</button></div>
       <a id="suggest-link" href="#suggest" hidden>Suggest a book</a>
     </div>
     <p id="found" role="status"></p>
@@ -542,19 +542,20 @@
   function arrange(by){
     var byKey = new Map();
     books.forEach(function(book){
-      var key = book.dataset[by];
+      var key = book.dataset[by] || '0';
       if (!byKey.has(key)) byKey.set(key, []);
       byKey.get(key).push(book);
     });
     var keys = Array.from(byKey.keys());
     if (by === 'subject') keys.sort(function(a, b){ return a.localeCompare(b); });
+    if (by === 'votes') keys.sort(function(a, b){ return b - a; });
     groups.replaceChildren.apply(groups, keys.map(function(key){
       var group = document.createElement('section'), h2 = document.createElement('h2');
       var n = document.createElement('span'), grid = document.createElement('ul');
       group.className = 'group';
       n.className = 'n';
       grid.className = 'grid';
-      h2.append(key + ' ', n);
+      h2.append((by !== 'votes' ? key : key === '0' ? 'No votes yet' : key === '1' ? '1 vote' : key + ' votes') + ' ', n);
       grid.append.apply(grid, byKey.get(key));
       group.append(h2, grid);
       return group;
@@ -653,6 +654,7 @@
     button.className = 'vote';
     function show(){
       var mine = voted.includes(id);
+      book.dataset.votes = count;
       button.textContent = (mine ? 'Voted' : 'Vote') + (count ? ' · ' + count : '');
       button.setAttribute('aria-pressed', String(mine));
       button.setAttribute('aria-label', button.textContent + ', ' + title);
@@ -687,7 +689,7 @@
     return reply.json();
   }).then(function(counts){
     document.querySelectorAll('.book[data-id]').forEach(function(book){ addButton(book, counts[book.dataset.id] || 0); });
-    form.hidden = document.getElementById('suggest-link').hidden = false;
+    form.hidden = document.getElementById('suggest-link').hidden = document.querySelector('.arrange').hidden = false;
   }).catch(function(){});
 })();
 </script>
