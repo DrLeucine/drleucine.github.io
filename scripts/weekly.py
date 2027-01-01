@@ -19,7 +19,9 @@ import yaml
 from build_books import SITE, VAULT, load_library, slug
 
 GENERATED = ["books.html", "to-read.html", "index.html", "worker/books.js"]
-MOST = 20  # suggestions per run, so a flood of them cannot bury the questions
+MOST = 20  # questions per run, so a flood of suggestions cannot take all evening
+# Letters and marks that Unicode says to show as nothing, which could hide text from the reader.
+HIDDEN = re.compile("[\u034f\u115f\u1160\u17b4\u17b5\u180b-\u180f\u3164\ufe00-\ufe0f\uffa0\U000e0100-\U000e01ef]")
 WRANGLER = ["npx", "--yes", "wrangler@4.177.0"]
 # Homebrew's Node comes first, because wrangler does not run on the older one from CCP4.
 ENV = {**os.environ, "PATH": f"/opt/homebrew/bin:{os.environ['PATH']}"}
@@ -45,7 +47,7 @@ def database(sql: str) -> list[dict]:
 def clean(text: str) -> str:
     """Keep only letters, digits and plain punctuation, because vault plugins can run code found in a note."""
     kept, marks = "", 0
-    for c in unicodedata.normalize("NFC", str(text)):
+    for c in unicodedata.normalize("NFC", HIDDEN.sub("", str(text))):
         kind = unicodedata.category(c)[0]
         marks = marks + 1 if kind == "M" else 0
         # macOS refuses a file name with a long pile of accents on one letter.
@@ -79,23 +81,27 @@ def add_note(library: Path, isbn: str, title: str, author: str) -> None:
 def review_suggestions(vault: Path) -> None:
     """Ask about each new suggestion, and remember every answer so it is asked only once."""
     rows = database(
-        "SELECT isbn, title, author, COUNT(*) AS times FROM suggestions "
-        "WHERE isbn != '' GROUP BY isbn HAVING MAX(decided) = 0 ORDER BY times DESC"
+        "SELECT isbn, title, author, COUNT(DISTINCT visitor) AS people FROM suggestions "
+        "WHERE isbn != '' GROUP BY isbn HAVING MAX(decided) = 0 ORDER BY people DESC"
     )
     known = {book.slug for books in load_library(vault) for book in books}
-    decided = []
-    for row in rows:
+    decided, asked = [], 0
+    for place, row in enumerate(rows):
+        if asked == MOST:
+            print(f"{len(rows) - place} more suggestions wait. Run this again to see them.")
+            break
         isbn, title, author = str(row["isbn"]), clean(row["title"]), clean(row["author"])
         if not re.fullmatch(r"97[89][0-9]{10}", isbn) or not slug(title):
             print(f"Skipped a suggestion that is not a normal book: {clean(isbn)}")
             continue
         if slug(title) in known:
             print(f"{title} is already in your vault.")
-        elif ask(f"Add {title}, by {author or 'an unknown author'}? ISBN {isbn}, suggested {row['times']}x."):
-            add_note(vault / "4. Books", isbn, title, author)
+        else:
+            asked += 1
+            people = "1 person" if row["people"] == 1 else f"{row['people']} people"
+            if ask(f"Add {title}, by {author or 'an unknown author'}? ISBN {isbn}, suggested by {people}."):
+                add_note(vault / "4. Books", isbn, title, author)
         decided.append(isbn)
-        if len(decided) == MOST:
-            break
     if decided:
         isbns = ", ".join(f"'{isbn}'" for isbn in decided)
         database(f"UPDATE suggestions SET decided = 1 WHERE isbn IN ({isbns})")

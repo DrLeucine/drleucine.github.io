@@ -1,15 +1,16 @@
 """Check that visitor suggestions reach the vault only after a yes, and never as code. Run: uv run --with pytest --with pyyaml pytest scripts"""
 
+import sqlite3
 import subprocess
 import sys
 from pathlib import Path
 
 import pytest
 import weekly
-from build_books import frontmatter, load_book
+from build_books import SITE, frontmatter, load_book
 
-DUNE = {"isbn": "9780441172719", "title": "Dune: Messiah", "author": "Frank Herbert", "times": 2}
-ZERO = {"isbn": "9780140296471", "title": "Zero", "author": "Charles Seife", "times": 1}
+DUNE = {"isbn": "9780441172719", "title": "Dune: Messiah", "author": "Frank Herbert", "people": 2}
+ZERO = {"isbn": "9780140296471", "title": "Zero", "author": "Charles Seife", "people": 1}
 
 
 @pytest.fixture
@@ -87,11 +88,34 @@ def test_a_pile_of_accents_still_gives_a_note(vault, monkeypatch):
     assert len(notes(vault)) == 2
 
 
-def test_a_flood_of_suggestions_asks_twenty_questions_at_most(vault, monkeypatch):
+def test_a_flood_of_suggestions_asks_twenty_questions_at_most(vault, monkeypatch, capsys):
     flood = [{**DUNE, "isbn": str(9780000000000 + n), "title": f"Book {n}"} for n in range(50)]
-    asked, sent = review(vault, monkeypatch, flood, "")
+    owned = [{**ZERO, "isbn": str(9790000000000 + n)} for n in range(30)]
+    asked, sent = review(vault, monkeypatch, owned + flood, "")
     assert len(asked) == 20
+    assert "30 more suggestions wait" in capsys.readouterr().out
     assert flood[19]["isbn"] in sent[-1] and flood[20]["isbn"] not in sent[-1]
+
+
+def test_one_visitor_cannot_push_a_book_up_by_repeating_it(vault, monkeypatch):
+    database = sqlite3.connect(":memory:")
+    database.row_factory = sqlite3.Row
+    database.executescript((SITE / "worker/schema.sql").read_text(encoding="utf-8"))
+    for book, visitor in [(DUNE, "a"), (DUNE, "a"), (DUNE, "a"), ({**ZERO, "title": "One"}, "b"), ({**ZERO, "title": "One"}, "c")]:
+        row = (book["isbn"], book["title"], book["author"], visitor)
+        database.execute("INSERT INTO suggestions (isbn, title, author, visitor, day) VALUES (?, ?, ?, ?, '2027-01-01')", row)
+    asked = []
+    monkeypatch.setattr(weekly, "database", lambda sql: [dict(row) for row in database.execute(sql)])
+    monkeypatch.setattr("builtins.input", lambda question: asked.append(question) or "")
+    weekly.review_suggestions(vault)
+    assert ["One" in asked[0], "by 2 people" in asked[0], "by 1 person" in asked[1]] == [True] * 3
+    weekly.review_suggestions(vault)
+    assert len(asked) == 2
+
+
+def test_hidden_characters_never_reach_the_question_or_the_note():
+    hidden = "\u034f\u115f\u1160\u17b4\u17b5\u180b\u200b\u202e\u2060\u3164\ufe0f\uffa0\U000e0041\U000e0100"
+    assert weekly.clean(f"Du{hidden}ne") in ("Dune", "Du ne")
 
 
 @pytest.fixture
