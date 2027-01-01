@@ -98,7 +98,9 @@ def confirm(isbn: str, key: str) -> tuple[str, str]:
     url = f"https://www.googleapis.com/books/v1/volumes?q=isbn:{isbn}&maxResults=5&fields={fields}"
     for item in fetch(url, **{"X-Goog-Api-Key": key}).get("items", []):
         book = item["volumeInfo"]
-        if isbn in [number["identifier"] for number in book.get("industryIdentifiers", [])]:
+        # Google matched the ISBN itself, but its library scans list no ISBN at all.
+        isbns = [number["identifier"] for number in book.get("industryIdentifiers", []) if number["type"] != "OTHER"]
+        if isbn in isbns or not isbns:
             return book["title"], ", ".join(book.get("authors", []))
     return "", ""
 

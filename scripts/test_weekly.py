@@ -232,6 +232,12 @@ def test_title_and_author_come_from_google_and_only_for_the_same_isbn(monkeypatc
     assert "secret-key" not in asked[0].full_url and "secret-key" in asked[0].headers.values()
 
 
+def test_a_library_scan_without_any_isbn_is_accepted(monkeypatch):
+    scan = {"title": "Dune", "authors": ["Frank Herbert"], "industryIdentifiers": [{"type": "OTHER", "identifier": "PSU:0001"}]}
+    monkeypatch.setattr(weekly, "urlopen", lambda request, timeout: BytesIO(json.dumps({"items": [{"volumeInfo": scan}]}).encode()))
+    assert REAL_CONFIRM(DUNE["isbn"], "secret-key") == ("Dune", "Frank Herbert")
+
+
 def test_a_missing_google_key_stops_the_script_before_it_reads_anything(vault, monkeypatch):
     def missing() -> str:
         sys.exit("Save your Google Books key first")
