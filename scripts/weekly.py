@@ -13,7 +13,9 @@ import subprocess
 import sys
 import tempfile
 import unicodedata
+from http.client import HTTPException
 from pathlib import Path
+from urllib.request import Request, urlopen
 
 import yaml
 from build_books import SITE, VAULT, load_library, slug
@@ -22,6 +24,8 @@ GENERATED = ["books.html", "to-read.html", "index.html", "worker/books.js"]
 MOST = 20  # questions per run, so a flood of suggestions cannot take all evening
 # Letters and marks that Unicode says to show as nothing, which could hide text from the reader.
 HIDDEN = re.compile("[\u034f\u115f\u1160\u17b4\u17b5\u180b-\u180f\u3164\ufe00-\ufe0f\uffa0\U000e0100-\U000e01ef]")
+# This repository is public, so the rules for unwanted books stay in a file outside it.
+RULES = Path.home() / ".config" / "book-suggestions.yml"
 WRANGLER = ["npx", "--yes", "wrangler@4.177.0"]
 # Homebrew's Node comes first, because wrangler does not run on the older one from CCP4.
 ENV = {**os.environ, "PATH": f"/opt/homebrew/bin:{os.environ['PATH']}"}
@@ -56,6 +60,19 @@ def clean(text: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"-{2,}", "-", kept)).strip(" .-")[:120].strip()
 
 
+def look_up(isbn: str) -> tuple[int, list[str]]:
+    """Ask Open Library how many people want to read a book and what it is about, to spot joke books and silly genres."""
+    url = f"https://openlibrary.org/search.json?isbn={isbn}&fields=readinglog_count,subject&limit=1"
+    with urlopen(Request(url, headers={"User-Agent": "book-suggestions"}), timeout=10) as reply:
+        books = json.load(reply)["docs"]
+    return (int(books[0].get("readinglog_count", 0)), books[0].get("subject", [])) if books else (0, [])
+
+
+def mentions(text: str, phrases: list) -> bool:
+    """Find a phrase as whole words, so a rule for "art" leaves "Party" alone."""
+    return any(f"-{slug(str(phrase))}-" in f"-{slug(text)}-" for phrase in phrases)
+
+
 def add_note(library: Path, isbn: str, title: str, author: str) -> None:
     """Create a to-read note with properties only, and never replace a note that exists."""
     properties = {
@@ -78,16 +95,25 @@ def add_note(library: Path, isbn: str, title: str, author: str) -> None:
         print(f"  Added {path.name}. Choose its Shelf in Obsidian.")
 
 
+def offer(library: Path, isbn: str, title: str, author: str, people: int) -> None:
+    """Ask about one book, and add its note only after a yes."""
+    by = "1 person" if people == 1 else f"{people} people"
+    if ask(f"Add {title}, by {author or 'an unknown author'}? ISBN {isbn}, suggested by {by}."):
+        add_note(library, isbn, title, author)
+
+
 def review_suggestions(vault: Path) -> None:
-    """Ask about each new suggestion, and remember every answer so it is asked only once."""
+    """Drop unwanted books, ask about the rest, and remember every answer so it is asked only once."""
+    rules = yaml.safe_load(RULES.read_text(encoding="utf-8"))
+    blocked, genres = rules["blocked"], rules["genres"]
     rows = database(
         "SELECT isbn, title, author, COUNT(DISTINCT visitor) AS people FROM suggestions "
         "WHERE isbn != '' GROUP BY isbn HAVING MAX(decided) = 0 ORDER BY people DESC"
     )
     known = {book.slug for books in load_library(vault) for book in books}
-    decided, asked = [], 0
+    decided, silly, asked = [], [], 0
     for place, row in enumerate(rows):
-        if asked == MOST:
+        if asked + len(silly) == MOST:
             print(f"{len(rows) - place} more suggestions wait. Run this again to see them.")
             break
         isbn, title, author = str(row["isbn"]), clean(row["title"]), clean(row["author"])
@@ -96,12 +122,28 @@ def review_suggestions(vault: Path) -> None:
             continue
         if slug(title) in known:
             print(f"{title} is already in your vault.")
+        elif mentions(title, blocked):
+            print(f"Dropped {title}: it is on your block list.")
         else:
-            asked += 1
-            people = "1 person" if row["people"] == 1 else f"{row['people']} people"
-            if ask(f"Add {title}, by {author or 'an unknown author'}? ISBN {isbn}, suggested by {people}."):
-                add_note(vault / "4. Books", isbn, title, author)
+            try:
+                count, subjects = look_up(isbn)
+                is_silly = any(mentions(subject, genres) for subject in subjects)
+            except (OSError, HTTPException, ValueError, LookupError, TypeError):
+                print(f"Open Library does not answer. {len(rows) - place} more suggestions wait. Run this again later.")
+                break
+            if count < rules["readers"]:
+                print(f"Dropped {title}: it has too few readers ({count}). ISBN {isbn}.")
+            elif is_silly:
+                silly.append((isbn, title, author, row["people"]))
+            else:
+                asked += 1
+                offer(vault / "4. Books", isbn, title, author, row["people"])
         decided.append(isbn)
+    if silly:
+        names = ", ".join(title for _, title, _, _ in silly)
+        if input(f"These look silly: {names}. Drop them all? [Y/n] ").strip().lower() in ("n", "no"):
+            for book in silly:
+                offer(vault / "4. Books", *book)
     if decided:
         isbns = ", ".join(f"'{isbn}'" for isbn in decided)
         database(f"UPDATE suggestions SET decided = 1 WHERE isbn IN ({isbns})")

@@ -3,7 +3,10 @@
 import sqlite3
 import subprocess
 import sys
+from http.client import BadStatusLine, IncompleteRead
+from io import BytesIO
 from pathlib import Path
+from urllib.request import Request
 
 import pytest
 import weekly
@@ -11,6 +14,17 @@ from build_books import SITE, frontmatter, load_book
 
 DUNE = {"isbn": "9780441172719", "title": "Dune: Messiah", "author": "Frank Herbert", "people": 2}
 ZERO = {"isbn": "9780140296471", "title": "Zero", "author": "Charles Seife", "people": 1}
+
+REAL_LOOK_UP = weekly.look_up
+
+
+@pytest.fixture(autouse=True)
+def rules(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Use made-up filter rules, and make every book popular unless a test says otherwise."""
+    path = tmp_path_factory.mktemp("rules") / "rules.yml"
+    path.write_text("readers: 10\nblocked: [wug, My B**p Goes Zing, 1234]\ngenres: [blorbs, wug's tales]\n", encoding="utf-8")
+    monkeypatch.setattr(weekly, "RULES", path)
+    monkeypatch.setattr(weekly, "look_up", lambda isbn: (10, []))
 
 
 @pytest.fixture
@@ -111,6 +125,76 @@ def test_one_visitor_cannot_push_a_book_up_by_repeating_it(vault, monkeypatch):
     assert ["One" in asked[0], "by 2 people" in asked[0], "by 1 person" in asked[1]] == [True] * 3
     weekly.review_suggestions(vault)
     assert len(asked) == 2
+
+
+def test_an_unpopular_book_is_dropped_without_a_question(vault, monkeypatch, capsys):
+    monkeypatch.setattr(weekly, "look_up", lambda isbn: (9 if isbn == DUNE["isbn"] else 10, []))
+    asked, sent = review(vault, monkeypatch, [DUNE, {**ZERO, "title": "One"}], "")
+    assert len(asked) == 1 and "One" in asked[0]
+    assert "Dune: Messiah" in capsys.readouterr().out and DUNE["isbn"] in sent[-1]
+
+
+@pytest.mark.parametrize(
+    ("title", "blocked"),
+    [("The WUG Book", True), ("My B**p Goes Zing", True), ("1234", True), ("Wuggle", False), ("My Goes Zing", False)],
+)
+def test_a_blocked_word_or_title_is_dropped_but_a_longer_word_is_not(vault, monkeypatch, title, blocked):
+    asked, sent = review(vault, monkeypatch, [{**DUNE, "title": title}], "")
+    assert (asked == []) == blocked and DUNE["isbn"] in sent[-1]
+
+
+SILLY = [{**DUNE, "isbn": str(9780000000000 + n), "title": f"Kiss {n}"} for n in range(50)]
+
+
+def review_silly(vault: Path, monkeypatch: pytest.MonkeyPatch, rows: list[dict], answers: list[str]) -> tuple[list[str], str]:
+    """Run one review where every "Kiss" book has a silly label, and return the questions and the last SQL."""
+    asked, sent = [], []
+    silly = {row["isbn"] for row in SILLY}
+    monkeypatch.setattr(weekly, "look_up", lambda isbn: (10, ["Fiction, Blorbs, general"] if isbn in silly else ["Blorbsters"]))
+    monkeypatch.setattr(weekly, "database", lambda sql: sent.append(sql) or (rows if sql.startswith("SELECT") else []))
+    monkeypatch.setattr("builtins.input", lambda question: asked.append(question) or answers[len(asked) - 1])
+    weekly.review_suggestions(vault)
+    return asked, sent[-1]
+
+
+def test_silly_genres_share_one_last_question_and_enter_drops_them(vault, monkeypatch):
+    asked, update = review_silly(vault, monkeypatch, [SILLY[0], DUNE, SILLY[1]], ["", ""])
+    assert len(asked) == 2 and "Dune" in asked[0] and "Kiss 0, Kiss 1" in asked[1]
+    assert notes(vault) == ["4. Books/Zero.md"]
+    assert all(row["isbn"] in update for row in (DUNE, *SILLY[:2]))
+
+
+def test_no_to_the_shared_question_asks_about_each_book(vault, monkeypatch):
+    asked, update = review_silly(vault, monkeypatch, SILLY[:2], ["n", "y", ""])
+    assert len(asked) == 3
+    assert notes(vault) == ["4. Books/Kiss 0.md", "4. Books/Zero.md"]
+    assert all(row["isbn"] in update for row in SILLY[:2])
+
+
+def test_a_flood_of_silly_books_is_limited_too(vault, monkeypatch, capsys):
+    asked, update = review_silly(vault, monkeypatch, SILLY, [""])
+    assert "Kiss 19." in asked[0] and "Kiss 20" not in asked[0]
+    assert SILLY[19]["isbn"] in update and SILLY[20]["isbn"] not in update
+    assert "30 more suggestions wait" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    "broken",
+    [TimeoutError(), IncompleteRead(b""), BadStatusLine(""), b"<html>", b'{"error": "down"}', b'{"docs": [{"readinglog_count": null}]}'],
+)
+def test_books_wait_when_open_library_does_not_answer_properly(vault, monkeypatch, capsys, broken):
+    def urlopen(request: Request, timeout: int) -> BytesIO:
+        if DUNE["isbn"] not in request.full_url:
+            return BytesIO(b'{"docs": [{"readinglog_count": 10}]}')
+        if isinstance(broken, Exception):
+            raise broken
+        return BytesIO(broken)
+
+    monkeypatch.setattr(weekly, "look_up", REAL_LOOK_UP)
+    monkeypatch.setattr(weekly, "urlopen", urlopen)
+    asked, sent = review(vault, monkeypatch, [{**ZERO, "title": "One"}, DUNE], "")
+    assert len(asked) == 1 and ZERO["isbn"] in sent[-1] and DUNE["isbn"] not in sent[-1]
+    assert "1 more suggestions wait" in capsys.readouterr().out
 
 
 def test_hidden_characters_never_reach_the_question_or_the_note():
