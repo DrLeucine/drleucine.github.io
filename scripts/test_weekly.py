@@ -87,13 +87,20 @@ def test_a_pile_of_accents_still_gives_a_note(vault, monkeypatch):
     assert len(notes(vault)) == 2
 
 
+def test_a_flood_of_suggestions_asks_twenty_questions_at_most(vault, monkeypatch):
+    flood = [{**DUNE, "isbn": str(9780000000000 + n), "title": f"Book {n}"} for n in range(50)]
+    asked, sent = review(vault, monkeypatch, flood, "")
+    assert len(asked) == 20
+    assert flood[19]["isbn"] in sent[-1] and flood[20]["isbn"] not in sent[-1]
+
+
 @pytest.fixture
 def site(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """Make a small website repository whose build adds one book, with the network steps faked."""
     site = tmp_path / "site"
     (site / "scripts").mkdir(parents=True)
     (site / "worker").mkdir()
-    for name in [*weekly.GENERATED, "worker/worker.js"]:
+    for name in [*weekly.GENERATED, "worker/worker.js", "worker/wrangler.toml"]:
         (site / name).write_text("old\n", encoding="utf-8")
     build = f"from pathlib import Path\nfor name in {weekly.GENERATED}: Path({str(site)!r}, name).write_text('<h3>New</h3>')\n"
     (site / "scripts/build_books.py").write_text(build, encoding="utf-8")
@@ -151,12 +158,12 @@ def test_an_edit_made_during_the_suggestions_is_kept(site, monkeypatch, build):
     assert (site / "index.html").read_text(encoding="utf-8") == "mine\n"
 
 
-@pytest.mark.parametrize("work", ["echo mine > ../index.html", "git commit -S -q --allow-empty -m 'wip: not ready'"])
+@pytest.mark.parametrize("work", ["echo mine > index.html", "git commit -S -q --allow-empty -m 'wip: not ready'"])
 def test_work_done_during_the_deploy_is_not_published(site, monkeypatch, work):
     pushed = []
     fake = weekly.git
     monkeypatch.setattr(weekly, "git", lambda *args: pushed.append(args) if args[0] == "push" else fake(*args))
-    monkeypatch.setattr(weekly, "WRANGLER", ["sh", "-c", work])
+    monkeypatch.setattr(weekly, "WRANGLER", ["sh", "-c", f"cd '{site}' && {work}"])
     monkeypatch.setattr("builtins.input", lambda question: "y")
     with pytest.raises(SystemExit):
         weekly.main()
@@ -178,12 +185,21 @@ def test_an_edit_made_while_github_answers_is_kept_and_not_published(site, monke
         return fake(*args)
 
     monkeypatch.setattr(weekly, "git", slow_git)
-    monkeypatch.setattr(weekly, "WRANGLER", ["sh", "-c", "touch ../deployed"])
+    monkeypatch.setattr(weekly, "WRANGLER", ["sh", "-c", f"touch '{site}/deployed'"])
     monkeypatch.setattr("builtins.input", lambda question: "y")
     with pytest.raises(SystemExit):
         weekly.main()
     assert (site / name).read_text(encoding="utf-8") == "mine\n"
     assert not (site / "deployed").exists() and "update book lists" not in run(site, "log", "--format=%s")
+
+
+def test_the_deploy_sends_only_the_checked_files(site, monkeypatch):
+    edit = f"echo mine > '{site}/worker/worker.js'; echo mine > '{site}/worker/books.js'"
+    monkeypatch.setattr(weekly, "WRANGLER", ["sh", "-c", f"{edit}; cat worker.js wrangler.toml books.js > '{site}/deployed'"])
+    monkeypatch.setattr("builtins.input", lambda question: "y")
+    with pytest.raises(SystemExit):
+        weekly.main()
+    assert (site / "deployed").read_text(encoding="utf-8") == "old\nold\n<h3>New</h3>"
 
 
 def test_commits_that_are_not_online_stop_the_script(site, monkeypatch):

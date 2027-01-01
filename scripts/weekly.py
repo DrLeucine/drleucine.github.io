@@ -11,6 +11,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import unicodedata
 from pathlib import Path
 
@@ -18,6 +19,7 @@ import yaml
 from build_books import SITE, VAULT, load_library, slug
 
 GENERATED = ["books.html", "to-read.html", "index.html", "worker/books.js"]
+MOST = 20  # suggestions per run, so a flood of them cannot bury the questions
 WRANGLER = ["npx", "--yes", "wrangler@4.177.0"]
 # Homebrew's Node comes first, because wrangler does not run on the older one from CCP4.
 ENV = {**os.environ, "PATH": f"/opt/homebrew/bin:{os.environ['PATH']}"}
@@ -92,6 +94,8 @@ def review_suggestions(vault: Path) -> None:
         elif ask(f"Add {title}, by {author or 'an unknown author'}? ISBN {isbn}, suggested {row['times']}x."):
             add_note(vault / "4. Books", isbn, title, author)
         decided.append(isbn)
+        if len(decided) == MOST:
+            break
     if decided:
         isbns = ", ".join(f"'{isbn}'" for isbn in decided)
         database(f"UPDATE suggestions SET decided = 1 WHERE isbn IN ({isbns})")
@@ -133,7 +137,12 @@ def check_built(built: dict[str, str]) -> None:
 def publish(built: dict[str, str]) -> None:
     """Update the vote service first, so it accepts a new book before the page shows its button."""
     check_built(built)
-    subprocess.run([*WRANGLER, "deploy"], cwd=SITE / "worker", env=ENV, check=True)
+    # Wrangler reads its files late, so it gets a copy that no later edit can reach.
+    with tempfile.TemporaryDirectory() as folder:
+        for name in ("worker.js", "wrangler.toml"):
+            (Path(folder) / name).write_text(git("show", f"origin/master:worker/{name}"), encoding="utf-8")
+        (Path(folder) / "books.js").write_text(built["worker/books.js"], encoding="utf-8")
+        subprocess.run([*WRANGLER, "deploy"], cwd=folder, env=ENV, check=True)
     check_built(built)
     git("commit", "-S", "-m", "chore: update book lists", "--", *GENERATED)
     git("push", "origin", "master")
