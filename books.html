@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<!--
+  Built by scripts/build_books.py from scripts/books.template.html.
+  Edit the template, not the built page.
+  Copyright (c) 2026 Leonardo V. Castorina. All rights reserved.
+-->
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Books I've read · Dr. Leucine</title>
+<meta name="description" content="Books I've read: Leonardo V. Castorina's bookshelf, searchable by title, author and subject.">
+<meta name="color-scheme" content="dark light">
+<meta property="og:title" content="Books I've read · Dr. Leucine">
+<meta property="og:description" content="Leonardo V. Castorina's bookshelf, searchable by title, author and subject.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://drleucine.github.io/books.html">
+<meta property="og:image" content="https://drleucine.github.io/logos/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 381 381%22%3E%3Crect width=%22381%22 height=%22381%22 rx=%2272%22 fill=%22%230d2b4e%22/%3E%3Cg transform=%22translate(38 38) scale(0.8)%22%3E%3Cg%3E%3Cpath d=%22M159.152,33.051l52.145,-13.999c8.556,-2.297 17.694,-0.125 24.302,5.776c6.607,5.901 9.794,14.736 8.475,23.497c-0.733,4.868 -1.207,8.015 -1.207,8.015c-0.745,4.953 2.671,9.581 7.624,10.326c4.954,0.746 9.581,-2.67 10.327,-7.623l1.207,-8.015c2.231,-14.817 -3.159,-29.759 -14.334,-39.74c-11.176,-9.98 -26.63,-13.653 -41.101,-9.768c-26.072,6.999 -52.145,13.999 -52.145,13.999c-4.838,1.299 -7.712,6.281 -6.413,11.119c1.299,4.839 6.282,7.712 11.12,6.413Z%22 style=%22fill:%235b86ad%3B%22/%3E%3Cg%3E%3Cpath d=%22M5.699,251.155c0.054,-12.356 0,-82.258 0,-82.223c0,13.089 49.303,24.393 73.322,31.753c24.566,6.642 73.267,19.543 73.321,31.898c0.058,13.089 0.03,88.971 0,82.223c-0.054,-12.356 -48.755,-25.257 -73.321,-31.899c-24.019,-7.359 -73.379,-18.664 -73.322,-31.752Z%22 style=%22fill:%23cfe8f5%3B%22/%3E%3Cpath d=%22M5.699,123.342c0.054,-12.356 0,-82.257 0,-82.223c0,13.089 49.303,24.393 73.322,31.753c24.566,6.642 73.267,19.543 73.321,31.899c0.058,13.088 0.03,88.97 0,82.222c-0.054,-12.355 -48.755,-25.256 -73.321,-31.899c-24.019,-7.359 -73.379,-18.664 -73.322,-31.752Z%22 style=%22fill:%23cfe8f5%3B%22/%3E%3Cpath d=%22M5.854,41.118c-0.007,-0.12 -0.081,-0.124 -0.155,-0.096c-0.074,-0.028 -0.147,-0.023 -0.155,0.096l-0,0.001l-0,0.018l-0,0.002c-0,0.122 0,0.8 0.001,1.941c0.008,11.409 0.047,69.141 -0.001,80.261l-0,-0c-0.007,1.62 0.709,3.221 2.037,4.784c1.94,2.285 5.197,4.508 9.334,6.647c16.011,8.279 45.251,15.368 62.07,20.522c0.002,0 0.003,0.001 0.004,0.001c17.189,4.647 46.199,12.359 62.077,20.804c4.064,2.162 7.265,4.369 9.178,6.588c1.241,1.439 1.936,2.872 1.943,4.307c0.001,0.283 0.003,0.427 0.004,0.443c0.004,0.05 0.018,0.077 0.022,0.086c0.036,0.079 0.086,0.095 0.123,0.098c0.042,0.004 0.098,-0.007 0.14,-0.092c0.002,-0.004 0.024,-0.04 0.026,-0.118c0.002,-0.058 0.003,-0.306 0.005,-0.726c0.025,-7.492 0.042,-70.136 -0.009,-81.916c-0.007,-1.53 -0.725,-3.077 -2.048,-4.612c-1.932,-2.241 -5.163,-4.476 -9.268,-6.66c-15.89,-8.453 -44.924,-16.174 -62.128,-20.825c-16.808,-5.15 -45.998,-12.231 -62,-20.504c-4.095,-2.117 -7.324,-4.309 -9.25,-6.571c-1.251,-1.468 -1.949,-2.956 -1.949,-4.478l-0.001,-0.001Zm0.002,1.856l0,0.105c0.009,11.41 0.047,69.144 -0.001,80.264l-0,-0c-0.007,1.521 0.686,3.009 1.933,4.477c1.921,2.262 5.147,4.454 9.241,6.571c15.999,8.273 45.217,15.353 62.025,20.503c17.204,4.652 46.238,12.373 62.128,20.826c4.105,2.183 7.336,4.419 9.268,6.66c0.829,0.962 1.421,1.929 1.749,2.894c0.023,-11.858 0.037,-69.277 -0.012,-80.502c-0.007,-1.435 -0.702,-2.869 -1.943,-4.308c-1.913,-2.218 -5.114,-4.425 -9.178,-6.587c-15.878,-8.446 -44.888,-16.157 -62.077,-20.805c-0.001,0 -0.002,-0 -0.004,-0.001c-16.819,-5.153 -46.031,-12.242 -62.045,-20.522c-4.137,-2.139 -7.397,-4.361 -9.343,-6.646c-0.821,-0.963 -1.41,-1.941 -1.741,-2.929Z%22 style=%22fill:none%3B%22/%3E%3Cpath d=%22M152.342,186.947c-0.054,-12.356 0,-82.257 0,-82.223c0,13.089 -49.302,24.393 -73.321,31.753c-24.567,6.642 -73.268,19.543 -73.322,31.899c-0.057,13.088 -0.029,88.97 0,82.222c0.054,-12.355 48.755,-25.256 73.322,-31.898c24.019,-7.36 73.379,-18.665 73.321,-31.753Z%22 style=%22fill:%23ff8266%3B%22/%3E%3Cpath d=%22M152.343,104.627c-0.074,-0.028 -0.148,-0.024 -0.156,0.096l-0,0.001c-0,1.522 -0.699,3.01 -1.949,4.479c-1.927,2.261 -5.155,4.453 -9.25,6.57c-16.002,8.274 -45.193,15.354 -62,20.504c-17.205,4.652 -46.238,12.373 -62.129,20.825c-4.105,2.184 -7.335,4.419 -9.267,6.66c-1.323,1.535 -2.042,3.082 -2.048,4.612c-0.052,11.78 -0.035,74.425 -0.009,81.916c0.001,0.42 0.003,0.668 0.004,0.726c0.007,0.278 0.283,0.127 0.29,0.112c0.004,-0.009 0.017,-0.035 0.021,-0.086c0.002,-0.016 0.004,-0.16 0.005,-0.443c0.006,-1.435 0.702,-2.868 1.942,-4.307c1.913,-2.219 5.115,-4.426 9.179,-6.587c15.877,-8.446 44.887,-16.157 62.076,-20.805c0.001,-0 0.003,-0.001 0.004,-0.001c16.819,-5.154 46.06,-12.243 62.071,-20.522c4.137,-2.139 7.393,-4.361 9.334,-6.646c1.328,-1.564 2.044,-3.165 2.037,-4.785l-0,-0c-0.049,-11.12 -0.01,-68.851 -0.002,-80.261c0.001,-1.141 0.002,-1.819 0.002,-1.941l-0,-0.002l-0,-0.018l-0.001,-0.001c-0.007,-0.119 -0.081,-0.124 -0.154,-0.096Zm-0.158,1.953c-0.331,0.987 -0.92,1.965 -1.74,2.928c-1.947,2.285 -5.206,4.507 -9.344,6.647c-16.014,8.279 -45.226,15.368 -62.045,20.521c-0.001,0.001 -0.003,0.001 -0.004,0.002c-17.189,4.647 -46.199,12.358 -62.076,20.804c-4.064,2.162 -7.266,4.369 -9.179,6.587c-1.24,1.439 -1.936,2.873 -1.942,4.308c-0.049,11.225 -0.036,68.644 -0.012,80.502c0.327,-0.965 0.919,-1.932 1.749,-2.894c1.932,-2.241 5.162,-4.477 9.267,-6.66c15.891,-8.453 44.924,-16.174 62.129,-20.825c16.807,-5.15 46.026,-12.231 62.025,-20.504c4.094,-2.117 7.32,-4.309 9.241,-6.571c1.246,-1.467 1.939,-2.956 1.933,-4.477l-0,0c-0.049,-11.12 -0.01,-68.853 -0.002,-80.264l0,-0.104Z%22 style=%22fill:none%3B%22/%3E%3Cpath d=%22M31.48,307.722c20.001,-8.434 23.962,-37.144 47.541,-43.519c24.019,-7.36 73.321,-18.664 73.321,-31.753c0,-0.035 -0.054,69.867 0,82.223c0.058,13.088 -49.302,24.393 -73.321,31.752c-23.763,6.425 -27.67,-18.621 -48.018,-14.007l-1.633,0.508c-4.875,1.517 -9.768,-2.461 -10.92,-8.876c-1.152,-6.416 1.87,-12.856 6.744,-14.372l6.286,-1.956Z%22 style=%22fill:%23ff8266%3B%22/%3E%3Cpath d=%22M126.561,46.146c-20,8.433 -23.961,37.144 -47.54,43.519c-24.019,7.36 -73.322,18.664 -73.322,31.753c0,0.034 0.054,-69.868 0,-82.223c-0.057,-13.088 49.303,-24.393 73.322,-31.753c23.763,-6.425 27.67,18.621 48.017,14.007l1.634,-0.508c4.874,-1.516 9.767,2.461 10.919,8.877c1.153,6.415 -1.869,12.855 -6.744,14.372l-6.286,1.956Z%22 style=%22fill:%23ff8266%3B%22/%3E%3C/g%3E%3Cpath d=%22M198.257,221.412l26.095,-137.163c2.274,-11.952 12.264,-11.615 24.215,-9.342c11.952,2.274 21.368,5.63 19.094,17.581l-26.095,137.163c-0,0 10.58,2.013 19.564,3.722c2.469,0.47 4.483,2.252 5.249,4.645c0.767,2.393 0.163,5.014 -1.573,6.831c-13.805,14.443 -40.451,42.322 -53.325,55.791c-1.607,1.681 -3.955,2.433 -6.239,1.999c-2.284,-0.435 -4.193,-1.997 -5.07,-4.15c-7.028,-17.256 -21.576,-52.972 -29.112,-71.476c-0.948,-2.327 -0.547,-4.986 1.044,-6.93c1.592,-1.945 4.12,-2.863 6.588,-2.393c8.985,1.709 19.565,3.722 19.565,3.722Z%22 style=%22fill:%238fd9ff%3B%22/%3E%3Cpath d=%22M347.142,187.852l-26.215,137.14c-2.284,11.949 -12.274,11.604 -24.224,9.32c-11.949,-2.284 -21.362,-5.648 -19.078,-17.597l26.215,-137.141c-0,0 -10.578,-2.022 -19.561,-3.739c-2.468,-0.472 -4.481,-2.256 -5.245,-4.649c-0.765,-2.394 -0.159,-5.014 1.579,-6.829c13.817,-14.431 40.488,-42.287 53.374,-55.745c1.608,-1.68 3.957,-2.43 6.241,-1.993c2.283,0.436 4.19,2 5.065,4.154c7.014,17.262 21.53,52.991 29.051,71.501c0.946,2.328 0.542,4.987 -1.051,6.93c-1.594,1.943 -4.122,2.859 -6.59,2.387c-8.983,-1.717 -19.561,-3.739 -19.561,-3.739Z%22 style=%22fill:%238fd9ff%3B%22/%3E%3Cpath d=%22M193.79,317.877c-2.514,13.215 0.325,26.886 7.891,38.008c7.382,10.852 23.912,21.784 40.997,23.807c35.751,4.233 53.822,-12.522 57.588,-26.944c1.279,-4.898 -1.66,-9.914 -6.558,-11.193c-4.898,-1.279 -9.913,1.66 -11.192,6.558c-0.987,3.779 -4.251,7.326 -9.334,9.904c-6.655,3.376 -16.083,4.909 -28.347,3.457c-11.601,-1.374 -22.973,-8.539 -27.986,-15.908c-4.83,-7.099 -6.641,-15.825 -5.037,-24.26c0.946,-4.973 -2.323,-9.779 -7.296,-10.725c-4.974,-0.946 -9.78,2.323 -10.726,7.296Z%22 style=%22fill:%235b86ad%3B%22/%3E%3Cpath d=%22M352.008,92.313l1.529,-7.775c5.91,-30.041 -11.24,-51.79 -44.287,-67.077c-4.546,-2.103 -9.945,-0.119 -12.048,4.428c-2.103,4.546 -0.119,9.945 4.427,12.048c23.906,11.058 38.371,25.366 34.097,47.097c-0,0 -1.53,7.775 -1.53,7.775c-0.967,4.916 2.239,9.691 7.154,10.658c4.915,0.967 9.691,-2.239 10.658,-7.154Z%22 style=%22fill:%235b86ad%3B%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root, html[data-theme="dark"]{
+    --bg: #0d2b4e; --line: #cfe8f5; --ink: #f2f7fb; --ink-dim: rgba(242,247,251,0.78);
+    --accent: #ff8266; --rule: rgba(207,232,245,0.16); --grid: rgba(207,232,245,0.05);
+    --card-bg: rgba(6,22,46,0.72); --card-solid: #081c38; --card-border: rgba(207,232,245,0.18);
+    --helix: #8fd9ff; --star-empty: rgba(207,232,245,0.24);
+    --draw: #8fd9ff; --plate-op: 0.72; --panel: rgba(8,28,56,0.6);
+  }
+  html[data-theme="light"]{
+    --bg: #f3ecdd; --line: #003E9D; --ink: #0e2242; --ink-dim: rgba(14,34,66,0.8);
+    --accent: #b23b2f; --rule: rgba(0,62,157,0.2); --grid: rgba(0,62,157,0.08);
+    --card-bg: rgba(252,248,240,0.76); --card-solid: #fcf8f0; --card-border: rgba(0,62,157,0.2);
+    --helix: #ff8266; --star-empty: rgba(14,34,66,0.18);
+    --draw: #12489f; --plate-op: 0.58; --panel: rgba(252,248,240,0.62);
+  }
+  *{ box-sizing: border-box; }
+  [hidden]{ display: none !important; }
+  body{
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  }
+  /* ---------------- the drafting sheet, as on the home page ---------------- */
+  .bg-fill{ position: fixed; inset: 0; background: var(--bg); z-index: -5; transition: background .5s ease; }
+  #plate-canvas{ position: fixed; inset: 0; z-index: -4; display: block; }
+  .grid-overlay{
+    position: fixed; inset: 0; z-index: -3; pointer-events: none;
+    background-image:
+      repeating-linear-gradient(0deg, var(--grid) 0 1px, transparent 1px 48px),
+      repeating-linear-gradient(90deg, var(--grid) 0 1px, transparent 1px 48px);
+  }
+  #sheet{
+    position: fixed; inset: 0; z-index: -2; pointer-events: none;
+    color: var(--line); opacity: .5;
+  }
+  .vignette{
+    position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 36%, transparent 46%, var(--bg) 100%);
+    opacity: .78;
+  }
+
+  a:focus-visible, button:focus-visible, input:focus-visible{ outline: 2px solid var(--accent); outline-offset: 3px; }
+  .wrap{ width: 100%; max-width: 980px; margin: 0 auto; padding: 0 24px; }
+  .skip-link{
+    position: absolute; top: -48px; left: 12px; z-index: 100; background: var(--line); color: var(--bg);
+    font-size: 13px; padding: 10px 16px; border-radius: 6px; text-decoration: none;
+  }
+  .skip-link:focus{ top: 12px; }
+
+  /* ---- header, as on the home page ---- */
+  header{
+    position: sticky; top: 0; z-index: 10; background: var(--card-bg);
+    border-bottom: 1px solid var(--card-border);
+    backdrop-filter: blur(18px) saturate(1.15); -webkit-backdrop-filter: blur(18px) saturate(1.15);
+  }
+  header .wrap{ display: flex; align-items: center; justify-content: space-between; padding: 14px 24px; gap: 16px; }
+  .wordmark{ font-weight: 600; font-size: 16px; letter-spacing: -0.012em; color: var(--ink); text-decoration: none; flex-shrink: 0; }
+  .wordmark .dot{ color: var(--accent); }
+  .mark{ height: 2.1em; width: auto; color: var(--helix); vertical-align: middle; margin: -.6em .5em -.6em 0; }
+  .nav-group{ display: flex; align-items: center; gap: 18px; min-width: 0; }
+  header nav{ display: flex; align-items: center; gap: 18px; overflow-x: auto; scrollbar-width: none; }
+  header nav a{
+    font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--ink-dim); text-decoration: none; white-space: nowrap;
+  }
+  header nav a:hover, header nav a[aria-current]{ color: var(--line); }
+  #theme-toggle{
+    width: 42px; height: 23px; border-radius: 12px; border: 1px solid var(--card-border);
+    background: transparent; position: relative; cursor: pointer; padding: 0; flex-shrink: 0;
+  }
+  #theme-toggle .knob{
+    position: absolute; top: 2px; left: 2px; width: 17px; height: 17px; border-radius: 50%;
+    background: var(--line); color: var(--bg); font-size: 9.5px;
+    display: flex; align-items: center; justify-content: center; transition: transform .3s ease;
+  }
+  html[data-theme="light"] #theme-toggle .knob{ transform: translateX(19px); }
+
+  /* ---- panels, as on the home page. No blur: these are tall and sit over a moving canvas ---- */
+  .intro, .group{ background: var(--panel); border: 1px solid var(--card-border); border-radius: 10px; }
+
+  /* ---- opening panel ---- */
+  .intro{ margin-top: 40px; padding: 40px 40px 34px; display: grid; grid-template-columns: 1fr 340px; gap: 28px 32px; align-items: center; }
+  h1{ font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: clamp(27px, 4.4vw, 40px); line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 24px; text-wrap: balance; }
+  .tabs{ display: flex; flex-wrap: wrap; gap: 10px; }
+  .tabs a{
+    font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase;
+    text-decoration: none; padding: 11px 16px; border-radius: 5px; border: 1px solid var(--card-border); color: var(--ink);
+  }
+  .tabs a:hover{ border-color: var(--line); }
+  .tabs a[aria-current]{ background: var(--line); border-color: var(--line); color: var(--bg); }
+  .tabs span{ opacity: .75; margin-left: 4px; }
+
+  /* covers fanned like a hand of cards; the first is the middle one, on top */
+  .fan{ margin: 0; }
+  .fan div{ position: relative; height: 252px; }
+  .fan img{
+    position: absolute; left: 50%; top: 14px; width: 146px; height: 219px; margin-left: -73px; object-fit: cover;
+    border-radius: 3px 6px 6px 3px; box-shadow: 0 12px 28px rgba(4,14,30,0.42); transition: transform .35s ease;
+  }
+  .fan img:nth-child(1){ z-index: 3; }
+  .fan img:nth-child(2){ z-index: 2; transform: translate(-84px, 10px) rotate(-9deg); }
+  .fan img:nth-child(3){ z-index: 1; transform: translate(84px, 10px) rotate(9deg); }
+  .fan img:first-child:nth-last-child(2){ transform: translateX(-44px) rotate(-5deg); }
+  .fan img:last-child:nth-child(2){ transform: translate(48px, 6px) rotate(6deg); }
+  .fan figcaption{ text-align: center; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-dim); margin-top: 12px; }
+
+  .finder{ grid-column: 1 / -1; border-top: 1px solid var(--rule); padding-top: 24px; }
+  .tools{ display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; }
+  #search{
+    flex: 0 1 380px; min-width: 0; font: inherit; font-size: 16px; color: var(--ink); background: transparent;
+    border: 1px solid var(--card-border); border-radius: 6px; padding: 10px 14px;
+  }
+  #search::placeholder{ color: var(--ink-dim); opacity: 1; }
+  .arrange{ display: flex; align-items: center; gap: 4px; font-size: 14px; color: var(--ink-dim); }
+  .arrange button{ font: inherit; color: inherit; background: none; border: 0; border-radius: 5px; padding: 8px 10px; cursor: pointer; }
+  .arrange button:hover{ color: var(--ink); }
+  .arrange button[aria-pressed="true"]{ color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+  #found{ font-size: 14px; color: var(--ink-dim); margin: 14px 0 0; }
+  #found:empty{ margin: 0; }
+
+  /* ---- cover grid ---- */
+  .group{ margin-top: 34px; padding: 30px 34px 36px; }
+  .group h2{
+    display: flex; align-items: center; gap: 10px; margin: 0 0 24px; color: var(--accent);
+    font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase;
+  }
+  .group h2::after{ content: ""; flex: 1; height: 1px; background: var(--rule); }
+  .group .n{ font-weight: 400; color: var(--ink-dim); }
+  .grid{ list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 34px 26px; }
+  .cover{
+    position: relative; aspect-ratio: 2 / 3; background: var(--card-solid); border-radius: 3px 6px 6px 3px; overflow: hidden;
+    margin-bottom: 13px; box-shadow: 0 1px 2px rgba(4,14,30,0.3), 0 10px 22px rgba(4,14,30,0.3); transition: transform .25s ease, box-shadow .25s ease;
+  }
+  /* the crease where a paperback's cover folds */
+  .cover::after{
+    content: ""; position: absolute; inset: 0; border: 1px solid var(--card-border); border-radius: inherit;
+    background: linear-gradient(to right, rgba(255,255,255,0.16) 0 2px, rgba(0,0,0,0.2) 5px, rgba(255,255,255,0.08) 8px, transparent 13px);
+  }
+  .cover img{ position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .cover span{ position: absolute; inset: 14px; font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; line-height: 1.35; color: var(--ink-dim); }
+  @media (hover: hover){
+    .book:hover .cover{ transform: translateY(-7px) rotate(-1.2deg); box-shadow: 0 2px 4px rgba(4,14,30,0.3), 0 20px 34px rgba(4,14,30,0.42); }
+  }
+  .book h3{ margin: 0 0 2px; font-size: 13.5px; font-weight: 600; line-height: 1.35; text-wrap: balance; }
+  .book .author{ margin: 0 0 7px; font-size: 12.5px; line-height: 1.4; color: var(--ink-dim); }
+  .book .note{ display: block; margin-top: 3px; font-size: 12px; color: var(--ink-dim); }
+  /* five 16px stars; a score out of 10 fills half a star per point */
+  .stars{
+    --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1.2l2.05 4.3 4.7.6-3.45 3.25.9 4.65L8 11.7 3.8 14l.9-4.65L1.25 6.1l4.7-.6z'/%3E%3C/svg%3E");
+    display: block; width: 80px; height: 16px; margin-left: -1px;
+    background: linear-gradient(to right, var(--accent) calc(var(--score) * 10%), var(--star-empty) 0);
+    -webkit-mask: var(--star) 0 0 / 16px 16px repeat-x; mask: var(--star) 0 0 / 16px 16px repeat-x;
+  }
+
+  footer{ padding: 60px 24px 46px; text-align: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--ink-dim); }
+
+  @media (max-width: 720px){
+    header .wrap{ padding: 10px 18px 9px; gap: 7px; flex-wrap: wrap; }
+    .nav-group{ width: 100%; justify-content: space-between; gap: 10px; }
+    header nav{ gap: 8px; } header nav a{ font-size: 11px; letter-spacing: 0.02em; }
+    .wrap{ padding: 0 18px; }
+    .intro{ margin-top: 22px; padding: 28px 22px 24px; grid-template-columns: 1fr; text-align: center; }
+    .tabs{ justify-content: center; }
+    .fan{ grid-row: 1; }
+    .fan div{ height: 205px; transform: scale(.8); transform-origin: top; }
+    .group{ margin-top: 22px; padding: 24px 18px 28px; }
+    #found{ text-align: left; }
+    .grid{ grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 26px 14px; }
+  }
+  @media (prefers-reduced-motion: reduce){ #theme-toggle .knob, .cover, .fan img{ transition: none; } }
+</style>
+</head>
+<body>
+<a href="#main" class="skip-link">Skip to content</a>
+
+<div class="bg-fill"></div>
+<canvas id="plate-canvas"></canvas>
+<div class="grid-overlay"></div>
+<svg id="sheet" aria-hidden="true"></svg>
+<div class="vignette"></div>
+
+<header>
+  <div class="wrap">
+    <a class="wordmark" href="./" aria-label="Dr. Leucine, home"><svg class="mark" viewBox="292 145 416 710" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><mask id="helix-gap" maskUnits="userSpaceOnUse" x="292" y="145" width="416" height="710"><rect x="292" y="145" width="416" height="710" fill="#fff"/><path d="M300.0 847.0L301.6 793.8L306.3 748.0L314.0 709.1L324.7 676.7L338.2 650.4L354.2 629.5L372.5 613.7L392.8 602.1L414.8 593.8L438.2 587.0L462.5 580.2L487.4 573.4L512.6 566.6L537.5 559.8L561.8 553.0L585.2 546.2L607.2 539.4L627.5 532.6L645.8 525.8L661.8 519.0L675.3 512.2L686.0 505.4L693.7 498.6L698.4 491.8L700.0 485.0L700.0 685.0L698.4 691.8L693.7 698.6L686.0 705.4L675.3 712.2L661.8 719.0L645.8 725.8L627.5 732.6L607.2 739.4L585.2 746.2L561.8 753.0L537.5 759.8L512.6 766.6L487.4 773.4L462.5 780.2L438.2 787.0L414.8 793.8L392.8 800.0L372.5 805.4L354.2 810.4L338.2 815.2L324.7 820.2L314.0 825.6L306.3 831.7L301.6 838.8L300.0 847.0ZM300.0 315.0L301.6 308.2L306.3 301.4L314.0 294.6L324.7 287.8L338.2 281.0L354.2 274.2L372.5 267.4L392.8 260.6L414.8 253.8L438.2 247.0L462.5 240.2L487.4 233.4L512.6 226.6L537.5 219.8L561.8 213.0L585.2 206.2L607.2 200.0L627.5 194.6L645.8 189.6L661.8 184.8L675.3 179.8L686.0 174.4L693.7 168.3L698.4 161.2L700.0 153.0L700.0 153.0L698.4 206.2L693.7 252.0L686.0 290.9L675.3 323.3L661.8 349.6L645.8 370.5L627.5 386.3L607.2 397.9L585.2 406.2L561.8 413.0L537.5 419.8L512.6 426.6L487.4 433.4L462.5 440.2L438.2 447.0L414.8 453.8L392.8 460.6L372.5 467.4L354.2 474.2L338.2 481.0L324.7 487.8L314.0 494.6L306.3 501.4L301.6 508.2L300.0 515.0Z" fill="#000" stroke="#000" stroke-width="55"/></mask><clipPath id="helix-l"><path d="M0 0H730L270 1000H0Z"/></clipPath><clipPath id="helix-r"><path d="M730 0H1000V1000H270Z"/></clipPath><g opacity=".5" mask="url(#helix-gap)"><g clip-path="url(#helix-l)" stroke-linecap="butt"><path d="M700.0 685.0L698.4 678.2L693.7 671.4L686.0 664.6L675.3 657.8L661.8 651.0L645.8 644.2L627.5 637.4L607.2 630.6L585.2 623.8L561.8 617.0L537.5 610.2L512.6 603.4L487.4 596.6L462.5 589.8L438.2 583.0L414.8 576.2L392.8 569.4L372.5 562.6L354.2 555.8L338.2 549.0L324.7 542.2L314.0 535.4L306.3 528.6L301.6 521.8L300.0 515.0" stroke-width="26"/><path d="M700.0 618.3L698.4 611.5L693.7 604.7L686.0 597.9L675.3 591.1L661.8 584.3L645.8 577.5L627.5 570.7L607.2 563.9L585.2 557.1L561.8 550.3L537.5 543.5L512.6 536.7L487.4 529.9L462.5 523.1L438.2 516.3L414.8 509.5L392.8 502.7L372.5 495.9L354.2 489.1L338.2 482.3L324.7 475.5L314.0 468.7L306.3 461.9L301.6 455.1L300.0 448.3" stroke-width="17"/><path d="M700.0 551.7L698.4 544.9L693.7 538.1L686.0 531.3L675.3 524.5L661.8 517.7L645.8 510.9L627.5 504.1L607.2 497.3L585.2 490.5L561.8 483.7L537.5 476.9L512.6 470.1L487.4 463.3L462.5 456.5L438.2 449.7L414.8 442.9L392.8 436.1L372.5 429.3L354.2 422.5L338.2 415.7L324.7 408.9L314.0 402.1L306.3 395.3L301.6 388.5L300.0 381.7" stroke-width="17"/><path d="M700.0 485.0L698.4 478.2L693.7 471.4L686.0 464.6L675.3 457.8L661.8 451.0L645.8 444.2L627.5 437.4L607.2 430.6L585.2 423.8L561.8 417.0L537.5 410.2L512.6 403.4L487.4 396.6L462.5 389.8L438.2 383.0L414.8 376.2L392.8 369.4L372.5 362.6L354.2 355.8L338.2 349.0L324.7 342.2L314.0 335.4L306.3 328.6L301.6 321.8L300.0 315.0" stroke-width="26"/></g><path clip-path="url(#helix-r)" fill="currentColor" stroke="none" d="M700.0 485.0L698.4 478.2L693.7 471.4L686.0 464.6L675.3 457.8L661.8 451.0L645.8 444.2L627.5 437.4L607.2 430.6L585.2 423.8L561.8 417.0L537.5 410.2L512.6 403.4L487.4 396.6L462.5 389.8L438.2 383.0L414.8 376.2L392.8 369.4L372.5 362.6L354.2 355.8L338.2 349.0L324.7 342.2L314.0 335.4L306.3 328.6L301.6 321.8L300.0 315.0L300.0 515.0L301.6 521.8L306.3 528.6L314.0 535.4L324.7 542.2L338.2 549.0L354.2 555.8L372.5 562.6L392.8 569.4L414.8 576.2L438.2 583.0L462.5 589.8L487.4 596.6L512.6 603.4L537.5 610.2L561.8 617.0L585.2 623.8L607.2 630.6L627.5 637.4L645.8 644.2L661.8 651.0L675.3 657.8L686.0 664.6L693.7 671.4L698.4 678.2L700.0 685.0Z"/></g><g clip-path="url(#helix-l)"><path d="M300.0 847.0L301.6 838.8L306.3 831.7L314.0 825.6L324.7 820.2L338.2 815.2L354.2 810.4L372.5 805.4L392.8 800.0L414.8 793.8L438.2 787.0L462.5 780.2L487.4 773.4L512.6 766.6L537.5 759.8L561.8 753.0L585.2 746.2L607.2 739.4L627.5 732.6L645.8 725.8L661.8 719.0L675.3 712.2L686.0 705.4L693.7 698.6L698.4 691.8L700.0 685.0" stroke-width="26"/><path d="M300.0 847.0L301.6 823.8L306.3 803.8L314.0 786.8L324.7 772.4L338.2 760.3L354.2 750.1L372.5 741.5L392.8 734.0L414.8 727.1L438.2 720.3L462.5 713.5L487.4 706.7L512.6 699.9L537.5 693.1L561.8 686.3L585.2 679.5L607.2 672.7L627.5 665.9L645.8 659.1L661.8 652.3L675.3 645.5L686.0 638.7L693.7 631.9L698.4 625.1L700.0 618.3" stroke-width="17"/><path d="M300.0 847.0L301.6 808.8L306.3 775.9L314.0 747.9L324.7 724.5L338.2 705.3L354.2 689.8L372.5 677.6L392.8 668.0L414.8 660.5L438.2 653.7L462.5 646.9L487.4 640.1L512.6 633.3L537.5 626.5L561.8 619.7L585.2 612.9L607.2 606.1L627.5 599.3L645.8 592.5L661.8 585.7L675.3 578.9L686.0 572.1L693.7 565.3L698.4 558.5L700.0 551.7" stroke-width="17"/><path d="M300.0 847.0L301.6 793.8L306.3 748.0L314.0 709.1L324.7 676.7L338.2 650.4L354.2 629.5L372.5 613.7L392.8 602.1L414.8 593.8L438.2 587.0L462.5 580.2L487.4 573.4L512.6 566.6L537.5 559.8L561.8 553.0L585.2 546.2L607.2 539.4L627.5 532.6L645.8 525.8L661.8 519.0L675.3 512.2L686.0 505.4L693.7 498.6L698.4 491.8L700.0 485.0" stroke-width="26"/><path d="M300.0 515.0L301.6 508.2L306.3 501.4L314.0 494.6L324.7 487.8L338.2 481.0L354.2 474.2L372.5 467.4L392.8 460.6L414.8 453.8L438.2 447.0L462.5 440.2L487.4 433.4L512.6 426.6L537.5 419.8L561.8 413.0L585.2 406.2L607.2 397.9L627.5 386.3L645.8 370.5L661.8 349.6L675.3 323.3L686.0 290.9L693.7 252.0L698.4 206.2L700.0 153.0" stroke-width="26"/><path d="M300.0 448.3L301.6 441.5L306.3 434.7L314.0 427.9L324.7 421.1L338.2 414.3L354.2 407.5L372.5 400.7L392.8 393.9L414.8 387.1L438.2 380.3L462.5 373.5L487.4 366.7L512.6 359.9L537.5 353.1L561.8 346.3L585.2 339.5L607.2 332.0L627.5 322.4L645.8 310.2L661.8 294.7L675.3 275.5L686.0 252.1L693.7 224.1L698.4 191.2L700.0 153.0" stroke-width="17"/><path d="M300.0 381.7L301.6 374.9L306.3 368.1L314.0 361.3L324.7 354.5L338.2 347.7L354.2 340.9L372.5 334.1L392.8 327.3L414.8 320.5L438.2 313.7L462.5 306.9L487.4 300.1L512.6 293.3L537.5 286.5L561.8 279.7L585.2 272.9L607.2 266.0L627.5 258.5L645.8 249.9L661.8 239.7L675.3 227.6L686.0 213.2L693.7 196.2L698.4 176.2L700.0 153.0" stroke-width="17"/><path d="M300.0 315.0L301.6 308.2L306.3 301.4L314.0 294.6L324.7 287.8L338.2 281.0L354.2 274.2L372.5 267.4L392.8 260.6L414.8 253.8L438.2 247.0L462.5 240.2L487.4 233.4L512.6 226.6L537.5 219.8L561.8 213.0L585.2 206.2L607.2 200.0L627.5 194.6L645.8 189.6L661.8 184.8L675.3 179.8L686.0 174.4L693.7 168.3L698.4 161.2L700.0 153.0" stroke-width="26"/></g><path clip-path="url(#helix-r)" fill="currentColor" stroke-width="26" d="M300.0 847.0L301.6 793.8L306.3 748.0L314.0 709.1L324.7 676.7L338.2 650.4L354.2 629.5L372.5 613.7L392.8 602.1L414.8 593.8L438.2 587.0L462.5 580.2L487.4 573.4L512.6 566.6L537.5 559.8L561.8 553.0L585.2 546.2L607.2 539.4L627.5 532.6L645.8 525.8L661.8 519.0L675.3 512.2L686.0 505.4L693.7 498.6L698.4 491.8L700.0 485.0L700.0 685.0L698.4 691.8L693.7 698.6L686.0 705.4L675.3 712.2L661.8 719.0L645.8 725.8L627.5 732.6L607.2 739.4L585.2 746.2L561.8 753.0L537.5 759.8L512.6 766.6L487.4 773.4L462.5 780.2L438.2 787.0L414.8 793.8L392.8 800.0L372.5 805.4L354.2 810.4L338.2 815.2L324.7 820.2L314.0 825.6L306.3 831.7L301.6 838.8L300.0 847.0ZM300.0 315.0L301.6 308.2L306.3 301.4L314.0 294.6L324.7 287.8L338.2 281.0L354.2 274.2L372.5 267.4L392.8 260.6L414.8 253.8L438.2 247.0L462.5 240.2L487.4 233.4L512.6 226.6L537.5 219.8L561.8 213.0L585.2 206.2L607.2 200.0L627.5 194.6L645.8 189.6L661.8 184.8L675.3 179.8L686.0 174.4L693.7 168.3L698.4 161.2L700.0 153.0L700.0 153.0L698.4 206.2L693.7 252.0L686.0 290.9L675.3 323.3L661.8 349.6L645.8 370.5L627.5 386.3L607.2 397.9L585.2 406.2L561.8 413.0L537.5 419.8L512.6 426.6L487.4 433.4L462.5 440.2L438.2 447.0L414.8 453.8L392.8 460.6L372.5 467.4L354.2 474.2L338.2 481.0L324.7 487.8L314.0 494.6L306.3 501.4L301.6 508.2L300.0 515.0Z"/></svg>Dr<span class="dot">.</span> Leucine</a>
+    <div class="nav-group">
+      <nav aria-label="Primary">
+        <a href="./#about">About</a>
+        <a href="./#work">Work</a>
+        <a href="./#papers">Papers</a>
+        <a href="./#writing">Writing</a>
+        <a href="books.html" aria-current="true">Books</a>
+        <a href="./#contact">Contact</a>
+      </nav>
+      <button id="theme-toggle" aria-label="Toggle light and dark print mode" aria-pressed="false"><span class="knob" id="toggle-knob">☾</span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="wrap" data-plate="ANTIBODY_1IGY">
+  <div class="intro">
+    <div>
+    <h1>Books I've read</h1>
+    <nav class="tabs" aria-label="Book lists">
+      <a href="books.html" aria-current="page">Read <span>77</span></a>
+      <a href="to-read.html">Want to read <span>117</span></a>
+    </nav>
+    </div>
+    <figure class="fan">
+      <div aria-hidden="true"><img src="https://books.google.com/books/content?id=ApvzDwAAQBAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" referrerpolicy="no-referrer" onerror="this.remove()"><img src="https://books.google.com/books/content?id=TggPEQAAQBAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" referrerpolicy="no-referrer" onerror="this.remove()"><img src="https://books.google.com/books/content?id=HjXDDwAAQBAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" referrerpolicy="no-referrer" onerror="this.remove()"></div>
+      <figcaption>Fig. 1. My top three</figcaption>
+    </figure>
+    <div class="finder">
+    <div class="tools">
+      <input id="search" type="search" placeholder="Search books I've read" aria-label="Search books I've read by title, author or subject" autocomplete="off">
+      <div class="arrange" role="group" aria-label="Arrange books"><span>Arrange by</span><button type="button" data-by="group" aria-pressed="true">Score</button><button type="button" data-by="subject" aria-pressed="false">Subject</button></div>
+    </div>
+    <p id="found" role="status"></p>
+    </div>
+  </div>
+
+  <div id="groups">
+<section class="group"><h2>Highest rated first <span class="n">77</span></h2>
+<ul class="grid">
+<li class="book" data-subject="Fiction" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">When We Cease to Understand the World</span><img src="https://books.google.com/books/content?id=ApvzDwAAQBAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>When We Cease to Understand the World</h3><p class="author">Benjamín Labatut</p><span class="stars" role="img" aria-label="5 out of 5 stars" style="--score:10"></span></li>
+<li class="book" data-subject="Fiction" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">The MANIAC</span><img src="https://books.google.com/books/content?id=TggPEQAAQBAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>The MANIAC</h3><p class="author">Benjamin Labatut</p><span class="stars" role="img" aria-label="5 out of 5 stars" style="--score:10"></span></li>
+<li class="book" data-subject="Science &amp; maths" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">Zero</span><img src="https://books.google.com/books/content?id=HjXDDwAAQBAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>Zero</h3><p class="author">Charles Seife</p><span class="stars" role="img" aria-label="5 out of 5 stars" style="--score:10"></span></li>
+<li class="book" data-subject="Science &amp; maths" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">QED</span><img src="https://books.google.com/books/content?id=2o2JfTDiA40C&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>QED</h3><p class="author">Richard P. Feynman</p><span class="stars" role="img" aria-label="4.5 out of 5 stars" style="--score:9"></span></li>
+<li class="book" data-subject="Science &amp; maths" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">Immune</span><img src="https://books.google.com/books/content?id=CR4jEAAAQBAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>Immune</h3><p class="author">Philipp Dettmer</p><span class="stars" role="img" aria-label="4.5 out of 5 stars" style="--score:9"></span></li>
+<li class="book" data-subject="Fiction" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">Siddhartha</span><img src="https://books.google.com/books/content?id=nDkjzgEACAAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>Siddhartha</h3><p class="author">Hermann Hesse</p><span class="stars" role="img" aria-label="4.5 out of 5 stars" style="--score:9"></span></li>
+<li class="book" data-subject="Making &amp; writing" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">The Creative Act</span><img src="https://books.google.com/books/content?id=l3dtEAAAQBAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>The Creative Act</h3><p class="author">Rick Rubin</p><span class="stars" role="img" aria-label="4.5 out of 5 stars" style="--score:9"></span></li>
+<li class="book" data-subject="Fiction" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">2001: A Space Odyssey</span><img src="https://books.google.com/books/content?id=NdQiDQAAQBAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>2001: A Space Odyssey</h3><p class="author">Arthur C. Clarke</p><span class="stars" role="img" aria-label="4.5 out of 5 stars" style="--score:9"></span></li>
+<li class="book" data-subject="Minds" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">The Body Keeps the Score</span><img src="https://books.google.com/books/content?id=vHnZCwAAQBAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>The Body Keeps the Score</h3><p class="author">Bessel A. Van der Kolk</p><span class="stars" role="img" aria-label="4.5 out of 5 stars" style="--score:9"></span></li>
+<li class="book" data-subject="Lives &amp; history" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">Man&#x27;s Search For Meaning</span><img src="https://books.google.com/books/content?id=EbltAAAAQBAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>Man&#x27;s Search For Meaning</h3><p class="author">Viktor E Frankl</p><span class="stars" role="img" aria-label="4.5 out of 5 stars" style="--score:9"></span></li>
+<li class="book" data-subject="Minds" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">Never Split the Difference</span><img src="https://books.google.com/books/content?id=TL8CCwAAQBAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>Never Split the Difference</h3><p class="author">Chris Voss</p><span class="stars" role="img" aria-label="4.5 out of 5 stars" style="--score:9"></span></li>
+<li class="book" data-subject="Fiction" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">Flowers for Algernon</span><img src="https://books.google.com/books/content?id=_oG_iTxP1pIC&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>Flowers for Algernon</h3><p class="author">Daniel Keyes</p><span class="stars" role="img" aria-label="4.5 out of 5 stars" style="--score:9"></span></li>
+<li class="book" data-subject="Lives &amp; history" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">Klaus Fuchs</span><img src="https://books.google.com/books/content?id=l8_eAAAAMAAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>Klaus Fuchs</h3><p class="author">Norman Moss</p><span class="stars" role="img" aria-label="4 out of 5 stars" style="--score:8"></span></li>
+<li class="book" data-subject="Fiction" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">Lord of the Flies</span><img src="https://covers.openlibrary.org/b/isbn/9780399501487-L.jpg?default=false" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>Lord of the Flies</h3><p class="author">William Golding</p><span class="stars" role="img" aria-label="4 out of 5 stars" style="--score:8"></span></li>
+<li class="book" data-subject="Fiction" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">Blindsight</span><img src="https://books.google.co.uk/books/content?id=FVMzz-xINLsC&amp;hl=is&amp;pg=PP1&amp;img=1&amp;zoom=3&amp;sig=ACfU3U3_hUtxV9uQRntbKscGWe37KtssSg&amp;w=1280" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>Blindsight</h3><p class="author">Peter Watts</p><span class="stars" role="img" aria-label="4 out of 5 stars" style="--score:8"></span></li>
+<li class="book" data-subject="Minds" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">Range</span><img src="https://books.google.com/books/content?id=oEGCDwAAQBAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>Range</h3><p class="author">David Epstein</p><span class="stars" role="img" aria-label="4 out of 5 stars" style="--score:8"></span></li>
+<li class="book" data-subject="Science &amp; maths" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">The Double Helix</span><img src="https://books.google.com/books/content?id=bFTcfbQc-TEC&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>The Double Helix</h3><p class="author">James D. Watson</p><span class="stars" role="img" aria-label="4 out of 5 stars" style="--score:8"></span></li>
+<li class="book" data-subject="Fiction" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">The Thursday Murder Club</span><img src="https://books.google.com/books/content?id=q7yZDwAAQBAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>The Thursday Murder Club</h3><p class="author">Richard Osman</p><span class="stars" role="img" aria-label="4 out of 5 stars" style="--score:8"></span></li>
+<li class="book" data-subject="Fiction" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">Stories of Your Life and Others</span><img src="https://books.google.com/books/content?id=aj3XAwAAQBAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>Stories of Your Life and Others</h3><p class="author">Ted Chiang</p><span class="stars" role="img" aria-label="4 out of 5 stars" style="--score:8"></span></li>
+<li class="book" data-subject="Science &amp; maths" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">What Is Life?</span><img src="https://books.google.com/books/content?id=hP9-WIEyv8cC&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>What Is Life?</h3><p class="author">Erwin Schrödinger</p><span class="stars" role="img" aria-label="4 out of 5 stars" style="--score:8"></span></li>
+<li class="book" data-subject="Lives &amp; history" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">Surely You&#x27;re Joking, Mr. Feynman!</span><img src="https://books.google.com/books/content?id=Z7g-BAAAQBAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>Surely You&#x27;re Joking, Mr. Feynman!</h3><p class="author">Richard P Feynman</p><span class="stars" role="img" aria-label="4 out of 5 stars" style="--score:8"></span></li>
+<li class="book" data-subject="Making &amp; writing" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">Clean Code</span><img src="https://books.google.com/books/content?vid=ISBN9780132350884&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>Clean Code</h3><p class="author">Robert C. Martin</p><span class="stars" role="img" aria-label="4 out of 5 stars" style="--score:8"></span></li>
+<li class="book" data-subject="Making &amp; writing" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">Creativity, Inc.</span><img src="https://books.google.com/books/content?id=UqccAgAAQBAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>Creativity, Inc.</h3><p class="author">Ed Catmull, Amy Wallace</p><span class="stars" role="img" aria-label="4 out of 5 stars" style="--score:8"></span></li>
+<li class="book" data-subject="Lives &amp; history" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">A Boy Named Su</span><img src="https://images-na.ssl-images-amazon.com/images/S/compressed.photo.goodreads.com/books/1606508898i/56063681.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>A Boy Named Su</h3><p class="author">Sumu Tasib</p><span class="stars" role="img" aria-label="4 out of 5 stars" style="--score:8"></span></li>
+<li class="book" data-subject="Minds" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">How To Win Friends And Influence People</span><img src="https://books.google.com/books/content?vid=ISBN9780671723651&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>How To Win Friends And Influence People</h3><p class="author">Dale Carnegie</p><span class="stars" role="img" aria-label="4 out of 5 stars" style="--score:8"></span></li>
+<li class="book" data-subject="Minds" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">Attached</span><img src="https://books.google.com/books/content?id=_O0oDwAAQBAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>Attached</h3><p class="author">Amir Levine, Rachel Heller</p><span class="stars" role="img" aria-label="4 out of 5 stars" style="--score:8"></span></li>
+<li class="book" data-subject="Power &amp; society" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">Invisible Women</span><img src="https://books.google.com/books/content?id=Zc4YyAEACAAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>Invisible Women</h3><p class="author">Caroline Criado Perez</p><span class="stars" role="img" aria-label="4 out of 5 stars" style="--score:8"></span></li>
+<li class="book" data-subject="Power &amp; society" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">The Secret Barrister</span><img src="https://books.google.com/books/content?id=tYsyDwAAQBAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>The Secret Barrister</h3><p class="author">The Secret Barrister</p><span class="stars" role="img" aria-label="4 out of 5 stars" style="--score:8"></span></li>
+<li class="book" data-subject="Making &amp; writing" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">Several Short Sentences About Writing</span><img src="https://books.google.com/books/content?id=OsPxrXU9P5gC&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>Several Short Sentences About Writing</h3><p class="author">Verlyn Klinkenborg</p><span class="stars" role="img" aria-label="4 out of 5 stars" style="--score:8"></span></li>
+<li class="book" data-subject="Power &amp; society" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">The 48 Laws of Power</span><img src="https://books.google.com/books/content?id=afCxg5sogvAC&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>The 48 Laws of Power</h3><p class="author">Robert Greene</p><span class="stars" role="img" aria-label="4 out of 5 stars" style="--score:8"></span></li>
+<li class="book" data-subject="Fiction" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">Animal Farm</span><img src="https://books.google.com/books/content?id=jqeozgEACAAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>Animal Farm</h3><p class="author">George Orwell</p><span class="stars" role="img" aria-label="4 out of 5 stars" style="--score:8"></span></li>
+<li class="book" data-subject="Lives &amp; history" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">The Spy and the Traitor</span><img src="https://books.google.com/books/content?id=xGJODwAAQBAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>The Spy and the Traitor</h3><p class="author">Ben MacIntyre</p><span class="stars" role="img" aria-label="4 out of 5 stars" style="--score:8"></span></li>
+<li class="book" data-subject="Minds" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">Influence</span><img src="https://books.google.com/books/content?vid=ISBN9780688128166&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>Influence</h3><p class="author">Robert B. Cialdini</p><span class="stars" role="img" aria-label="4 out of 5 stars" style="--score:8"></span></li>
+<li class="book" data-subject="Minds" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">What Every Body is Saying</span><img src="https://books.google.com/books/content?id=IUFQM-6OFEsC&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>What Every Body is Saying</h3><p class="author">Joe Navarro, Marvin Karlins</p><span class="stars" role="img" aria-label="4 out of 5 stars" style="--score:8"></span></li>
+<li class="book" data-subject="Lives &amp; history" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">The Man from the Future</span><img src="https://books.google.com/books/content?id=SmE3EAAAQBAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>The Man from the Future</h3><p class="author">Ananyo Bhattacharya</p><span class="stars" role="img" aria-label="3.5 out of 5 stars" style="--score:7"></span></li>
+<li class="book" data-subject="Power &amp; society" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">Careless People</span><img src="https://books.google.com/books/content?id=PKlMEQAAQBAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>Careless People</h3><p class="author">Sarah Wynn-Williams</p><span class="stars" role="img" aria-label="3.5 out of 5 stars" style="--score:7"></span></li>
+<li class="book" data-subject="Power &amp; society" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">Antifragile</span><img src="https://books.google.com/books/content?id=5fqbz_qGi0AC&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>Antifragile</h3><p class="author">Nassim Nicholas Taleb</p><span class="stars" role="img" aria-label="3.5 out of 5 stars" style="--score:7"></span></li>
+<li class="book" data-subject="Science &amp; maths" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">Genes, Peoples, and Languages</span><img src="https://books.google.com/books/content?id=mbgwDwAAQBAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>Genes, Peoples, and Languages</h3><p class="author">Luigi Luca Cavalli-Sforza</p><span class="stars" role="img" aria-label="3.5 out of 5 stars" style="--score:7"></span></li>
+<li class="book" data-subject="Power &amp; society" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">Power</span><img src="https://books.google.com/books/content?id=SR87Rpxfy2oC&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>Power</h3><p class="author">Jeffrey Pfeffer</p><span class="stars" role="img" aria-label="3.5 out of 5 stars" style="--score:7"></span></li>
+<li class="book" data-subject="Philosophy" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">Ego is the Enemy</span><img src="https://books.google.com/books/content?id=pOh5CwAAQBAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>Ego is the Enemy</h3><p class="author">Ryan Holiday</p><span class="stars" role="img" aria-label="3.5 out of 5 stars" style="--score:7"></span></li>
+<li class="book" data-subject="Lives &amp; history" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">The Five</span><img src="https://books.google.com/books/content?id=2fuODwAAQBAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>The Five</h3><p class="author">Hallie Rubenhold</p><span class="stars" role="img" aria-label="3.5 out of 5 stars" style="--score:7"></span></li>
+<li class="book" data-subject="Power &amp; society" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">Sandworm</span><img src="https://books.google.com/books/content?id=NgIHEAAAQBAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>Sandworm</h3><p class="author">Andy Greenberg</p><span class="stars" role="img" aria-label="3.5 out of 5 stars" style="--score:7"></span></li>
+<li class="book" data-subject="Science &amp; maths" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">The AI Revolution in Medicine</span><img src="https://images-na.ssl-images-amazon.com/images/S/compressed.photo.goodreads.com/books/1682979675i/123239515.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>The AI Revolution in Medicine</h3><p class="author">Peter Lee, Carey Goldberg, Isaac Kohane</p><span class="stars" role="img" aria-label="3.5 out of 5 stars" style="--score:7"></span></li>
+<li class="book" data-subject="Making &amp; writing" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">On Writing Well</span><img src="https://books.google.com/books/content?vid=ISBN9780060891541&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>On Writing Well</h3><p class="author">William Knowlton Zinsser</p><span class="stars" role="img" aria-label="3.5 out of 5 stars" style="--score:7"></span></li>
+<li class="book" data-subject="Minds" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">Consciousness</span><img src="https://books.google.com/books/content?id=GFT5DwAAQBAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>Consciousness</h3><p class="author">Christof Koch</p><span class="stars" role="img" aria-label="3.5 out of 5 stars" style="--score:7"></span></li>
+<li class="book" data-subject="Philosophy" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">The Obstacle is the Way</span><img src="https://books.google.com/books/content?id=jWqJDQAAQBAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>The Obstacle is the Way</h3><p class="author">Ryan Holiday</p><span class="stars" role="img" aria-label="3.5 out of 5 stars" style="--score:7"></span></li>
+<li class="book" data-subject="Fiction" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">The Alchemist</span><img src="https://books.google.com/books/content?id=6bBPrgEACAAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>The Alchemist</h3><p class="author">Paulo Coelho</p><span class="stars" role="img" aria-label="3.5 out of 5 stars" style="--score:7"></span></li>
+<li class="book" data-subject="Philosophy" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">Wabi Sabi</span><img src="https://books.google.com/books/content?id=6cJQDwAAQBAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>Wabi Sabi</h3><p class="author">Beth Kempton</p><span class="stars" role="img" aria-label="3.5 out of 5 stars" style="--score:7"></span></li>
+<li class="book" data-subject="Minds" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">A Mind For Numbers</span><img src="https://books.google.com/books/content?id=Sb1iAgAAQBAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>A Mind For Numbers</h3><p class="author">Barbara Oakley</p><span class="stars" role="img" aria-label="3.5 out of 5 stars" style="--score:7"></span></li>
+<li class="book" data-subject="Minds" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">Social Engineering</span><img src="https://books.google.com/books/content?id=9LpawpklYogC&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>Social Engineering</h3><p class="author">Christopher Hadnagy</p><span class="stars" role="img" aria-label="3.5 out of 5 stars" style="--score:7"></span></li>
+<li class="book" data-subject="Fiction" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">Exhalation</span><img src="https://books.google.com/books/content?id=IkuKDwAAQBAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>Exhalation</h3><p class="author">Ted Chiang</p><span class="stars" role="img" aria-label="3 out of 5 stars" style="--score:6"></span><span class="note">Did not finish</span></li>
+<li class="book" data-subject="Philosophy" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">Releasing Life</span><img src="https://m.media-amazon.com/images/S/compressed.photo.goodreads.com/books/1490515623i/15835562.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>Releasing Life</h3><p class="author">Stephen Powell</p><span class="stars" role="img" aria-label="3 out of 5 stars" style="--score:6"></span></li>
+<li class="book" data-subject="Fiction" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">Do Androids Dream of Electric Sheep?</span><img src="https://books.google.com/books/content?id=oSqWvgEACAAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>Do Androids Dream of Electric Sheep?</h3><p class="author">Philip K. Dick</p><span class="stars" role="img" aria-label="3 out of 5 stars" style="--score:6"></span></li>
+<li class="book" data-subject="Power &amp; society" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">The Communist Manifesto</span><img src="https://books.google.com/books/content?id=OXJSaqiBaXMC&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>The Communist Manifesto</h3><p class="author">Karl Marx</p><span class="stars" role="img" aria-label="3 out of 5 stars" style="--score:6"></span></li>
+<li class="book" data-subject="Fiction" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">The Hitchhiker&#x27;s Guide to the Galaxy</span><img src="https://books.google.com/books/content?id=DmUr6q1EDYMC&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>The Hitchhiker&#x27;s Guide to the Galaxy</h3><p class="author">Douglas Adams</p><span class="stars" role="img" aria-label="3 out of 5 stars" style="--score:6"></span></li>
+<li class="book" data-subject="Science &amp; maths" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">The Book of Why</span><img src="https://books.google.com/books/content?id=EmY8DwAAQBAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>The Book of Why</h3><p class="author">Judea Pearl, Dana Mackenzie</p><span class="stars" role="img" aria-label="3 out of 5 stars" style="--score:6"></span></li>
+<li class="book" data-subject="Philosophy" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">How to Think Like a Roman Emperor</span><img src="https://books.google.com/books/content?id=xGBbDwAAQBAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>How to Think Like a Roman Emperor</h3><p class="author">Donald J. Robertson</p><span class="stars" role="img" aria-label="3 out of 5 stars" style="--score:6"></span></li>
+<li class="book" data-subject="Science &amp; maths" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">Life 3.0</span><img src="https://books.google.com/books/content?id=3_otDwAAQBAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>Life 3.0</h3><p class="author">Max Tegmark</p><span class="stars" role="img" aria-label="3 out of 5 stars" style="--score:6"></span></li>
+<li class="book" data-subject="Minds" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">Emotional Intelligence</span><img src="https://books.google.com/books/content?id=OgXxhmGiRB0C&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>Emotional Intelligence</h3><p class="author">Daniel Goleman</p><span class="stars" role="img" aria-label="3 out of 5 stars" style="--score:6"></span></li>
+<li class="book" data-subject="Minds" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">The Defining Decade</span><img src="https://books.google.com/books/content?id=6RCuCgAAQBAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>The Defining Decade</h3><p class="author">Meg Jay</p><span class="stars" role="img" aria-label="3 out of 5 stars" style="--score:6"></span></li>
+<li class="book" data-subject="Minds" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">The Examined Life</span><img src="https://books.google.com/books/content?id=w1Iu9BHvX6gC&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>The Examined Life</h3><p class="author">Stephen Grosz</p><span class="stars" role="img" aria-label="2.5 out of 5 stars" style="--score:5"></span></li>
+<li class="book" data-subject="Power &amp; society" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">The Trading Game</span><img src="https://books.google.com/books/content?id=uPoyEQAAQBAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>The Trading Game</h3><p class="author">Gary Stevenson</p><span class="stars" role="img" aria-label="2.5 out of 5 stars" style="--score:5"></span></li>
+<li class="book" data-subject="Minds" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">12 Rules for Life</span><img src="https://books.google.com/books/content?id=u8w_DwAAQBAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>12 Rules for Life</h3><p class="author">Jordan B. Peterson</p><span class="stars" role="img" aria-label="2.5 out of 5 stars" style="--score:5"></span></li>
+<li class="book" data-subject="Fiction" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">Brave New World</span><img src="https://books.google.com/books/content?id=TIJ5EAAAQBAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>Brave New World</h3><p class="author">Aldous Huxley</p><span class="stars" role="img" aria-label="2.5 out of 5 stars" style="--score:5"></span></li>
+<li class="book" data-subject="Science &amp; maths" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">Notes on Complexity</span><img src="https://books.google.com/books/content?id=xnMrzwEACAAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>Notes on Complexity</h3><p class="author">Neil Theise</p><span class="stars" role="img" aria-label="2.5 out of 5 stars" style="--score:5"></span></li>
+<li class="book" data-subject="Fiction" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">Star Splitter</span><img src="https://books.google.com/books/content?id=IoZ9EAAAQBAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>Star Splitter</h3><p class="author">Matthew J. Kirby</p><span class="stars" role="img" aria-label="2.5 out of 5 stars" style="--score:5"></span></li>
+<li class="book" data-subject="Making &amp; writing" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">Building a Second Brain</span><img src="https://books.google.com/books/content?id=0wZQEAAAQBAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>Building a Second Brain</h3><p class="author">Tiago Forte</p><span class="stars" role="img" aria-label="2.5 out of 5 stars" style="--score:5"></span></li>
+<li class="book" data-subject="Making &amp; writing" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">The Elements of Style</span><img src="https://books.google.com/books/content?id=kohjDwAAQBAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>The Elements of Style</h3><p class="author">William Strunk Jr.</p><span class="stars" role="img" aria-label="2.5 out of 5 stars" style="--score:5"></span></li>
+<li class="book" data-subject="Science &amp; maths" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">Thinking in Bets</span><img src="https://books.google.com/books/content?id=VcouDwAAQBAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>Thinking in Bets</h3><p class="author">Annie Duke</p><span class="stars" role="img" aria-label="2.5 out of 5 stars" style="--score:5"></span></li>
+<li class="book" data-subject="Philosophy" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">A Guide to the Good Life</span><img src="https://books.google.com/books/content?id=yQ59JV_9AfIC&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>A Guide to the Good Life</h3><p class="author">William B. Irvine</p><span class="stars" role="img" aria-label="2.5 out of 5 stars" style="--score:5"></span></li>
+<li class="book" data-subject="Philosophy" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">Galileo&#x27;s Error</span><img src="https://books.google.com/books/content?id=7OW2DwAAQBAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>Galileo&#x27;s Error</h3><p class="author">Philip Goff</p><span class="stars" role="img" aria-label="2.5 out of 5 stars" style="--score:5"></span></li>
+<li class="book" data-subject="Fiction" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">The Rings of Saturn</span><img src="https://books.google.com/books/content?id=KcA1AAAAQBAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>The Rings of Saturn</h3><p class="author">W.G. Sebald</p><span class="stars" role="img" aria-label="2.5 out of 5 stars" style="--score:5"></span><span class="note">Did not finish</span></li>
+<li class="book" data-subject="Philosophy" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">The Reason for God</span><img src="https://books.google.com/books/content?id=SrqZ2q_vytYC&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>The Reason for God</h3><p class="author">Timothy Keller</p><span class="stars" role="img" aria-label="2 out of 5 stars" style="--score:4"></span></li>
+<li class="book" data-subject="Minds" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">Dataclysm</span><img src="https://books.google.com/books/content?id=xk-TEAAAQBAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>Dataclysm</h3><p class="author">Christian Rudder</p><span class="stars" role="img" aria-label="2 out of 5 stars" style="--score:4"></span></li>
+<li class="book" data-subject="Science &amp; maths" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">I Am a Strange Loop</span><img src="https://books.google.com/books/content?id=ukI4DgAAQBAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>I Am a Strange Loop</h3><p class="author">Douglas R Hofstadter</p><span class="stars" role="img" aria-label="1.5 out of 5 stars" style="--score:3"></span></li>
+<li class="book" data-subject="Philosophy" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">The Little Book of Hygge</span><img src="https://books.google.com/books/content?id=kpxMDAAAQBAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>The Little Book of Hygge</h3><p class="author">Meik Wiking</p><span class="stars" role="img" aria-label="1 out of 5 stars" style="--score:2"></span></li>
+<li class="book" data-subject="Power &amp; society" data-kind="" data-group="Highest rated first"><div class="cover"><span aria-hidden="true">The Tools of Argument</span><img src="https://books.google.com/books/content?id=mA0YngEACAAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1&amp;source=gbs_api&amp;fife=w400" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div><h3>The Tools of Argument</h3><p class="author">Joel P. Trachtman</p><span class="stars" role="img" aria-label="1 out of 5 stars" style="--score:2"></span></li>
+</ul></section>
+  </div>
+
+</main>
+
+<footer>Dr. Leucine &middot; Leonardo V. Castorina</footer>
+
+<script>
+/* ---------- theme, shared with the home page through localStorage ---------- */
+(function(){
+  var root = document.documentElement;
+  var toggle = document.getElementById('theme-toggle');
+  var knob = document.getElementById('toggle-knob');
+  var stored = null;
+  try { stored = localStorage.getItem('drleucine-theme'); } catch (e) {}
+  var theme = (stored === 'light' || stored === 'dark') ? stored
+    : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  function apply(){
+    root.dataset.theme = theme;
+    toggle.setAttribute('aria-pressed', String(theme === 'light'));
+    knob.textContent = theme === 'light' ? '☀' : '☾';
+    document.dispatchEvent(new CustomEvent('drleucine:themechange'));
+  }
+  apply();
+  toggle.addEventListener('click', function(){
+    theme = theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('drleucine-theme', theme); } catch (e) {}
+    apply();
+  });
+})();
+
+/* ---------- search and arrange ---------- */
+(function(){
+  var groups = document.getElementById('groups');
+  var search = document.getElementById('search');
+  var found = document.getElementById('found');
+  var books = Array.from(groups.querySelectorAll('.book'));
+
+  /* "Godel" finds "Gödel", and "surely youre" finds "Surely You're" */
+  function plain(text){
+    return text.normalize('NFD').replace(/[\u0300-\u036f'\u2019]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  }
+  books.forEach(function(book){
+    book.searchText = plain([book.querySelector('h3').textContent, book.querySelector('.author').textContent, book.dataset.subject, book.dataset.kind].join(' '));
+  });
+
+  function filter(){
+    var words = plain(search.value).split(' ').filter(Boolean);
+    var matches = books.filter(function(book){
+      book.hidden = !words.every(function(w){ return book.searchText.includes(w); });
+      return !book.hidden;
+    }).length;
+    document.querySelectorAll('.group').forEach(function(group){
+      var n = group.querySelectorAll('.book:not([hidden])').length;
+      group.hidden = !n;
+      group.querySelector('.n').textContent = n;
+    });
+    found.textContent = !words.length ? ''
+      : !matches ? 'No books match. Try an author or a subject.'
+      : matches + (matches === 1 ? ' book' : ' books');
+  }
+  search.addEventListener('input', filter);
+
+  function arrange(by){
+    var byKey = new Map();
+    books.forEach(function(book){
+      var key = book.dataset[by];
+      if (!byKey.has(key)) byKey.set(key, []);
+      byKey.get(key).push(book);
+    });
+    var keys = Array.from(byKey.keys());
+    if (by === 'subject') keys.sort(function(a, b){ return a.localeCompare(b); });
+    groups.replaceChildren.apply(groups, keys.map(function(key){
+      var group = document.createElement('section'), h2 = document.createElement('h2');
+      var n = document.createElement('span'), grid = document.createElement('ul');
+      group.className = 'group';
+      n.className = 'n';
+      grid.className = 'grid';
+      h2.append(key + ' ', n);
+      grid.append.apply(grid, byKey.get(key));
+      group.append(h2, grid);
+      return group;
+    }));
+    filter();
+  }
+  document.querySelectorAll('[data-by]').forEach(function(button, i, all){
+    button.addEventListener('click', function(){
+      all.forEach(function(b){ b.setAttribute('aria-pressed', String(b === button)); });
+      arrange(button.dataset.by);
+    });
+  });
+  filter();
+})();
+</script>
+<script src="blueprint.js"></script>
+</body>
+</html>
