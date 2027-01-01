@@ -1,0 +1,16 @@
+CREATE TABLE IF NOT EXISTS votes (
+  book TEXT NOT NULL,
+  visitor TEXT NOT NULL,
+  day TEXT NOT NULL,
+  PRIMARY KEY (book, visitor)
+);
+CREATE INDEX IF NOT EXISTS votes_by_visitor ON votes (visitor, day);
+
+CREATE TABLE IF NOT EXISTS suggestions (
+  id INTEGER PRIMARY KEY,
+  title TEXT NOT NULL,
+  author TEXT NOT NULL,
+  visitor TEXT NOT NULL,
+  day TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS suggestions_by_visitor ON suggestions (visitor, day);

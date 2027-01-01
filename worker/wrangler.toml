@@ -1,0 +1,12 @@
+name = "drleucine-books"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+SITE_ORIGIN = "https://drleucine.github.io"
+
+# Secrets, set with `wrangler secret put`: TURNSTILE_SECRET and VOTER_SECRET (a long random string).
+[[d1_databases]]
+binding = "DB"
+database_name = "drleucine-books"
+database_id = "" # printed by `wrangler d1 create drleucine-books`

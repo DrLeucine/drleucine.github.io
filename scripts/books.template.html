@@ -61,7 +61,7 @@
     opacity: .78;
   }
 
-  a:focus-visible, button:focus-visible, input:focus-visible{ outline: 2px solid var(--accent); outline-offset: 3px; }
+  a:focus-visible, button:focus-visible, input:focus-visible, #suggest:focus-visible{ outline: 2px solid var(--accent); outline-offset: 3px; }
   .wrap{ width: 100%; max-width: 980px; margin: 0 auto; padding: 0 24px; }
   .skip-link{
     position: absolute; top: -48px; left: 12px; z-index: 100; background: var(--line); color: var(--bg);
@@ -98,7 +98,7 @@
   html[data-theme="light"] #theme-toggle .knob{ transform: translateX(19px); }
 
   /* ---- panels, as on the home page. No blur: these are tall and sit over a moving canvas ---- */
-  .intro, .group{ background: var(--panel); border: 1px solid var(--card-border); border-radius: 10px; }
+  .intro, .group, #suggest{ background: var(--panel); border: 1px solid var(--card-border); border-radius: 10px; }
 
   /* ---- opening panel ---- */
   .intro{ margin-top: 40px; padding: 40px 40px 34px; display: grid; grid-template-columns: 1fr 340px; gap: 28px 32px; align-items: center; }
@@ -174,6 +174,30 @@
     -webkit-mask: var(--star) 0 0 / 16px 16px repeat-x; mask: var(--star) 0 0 / 16px 16px repeat-x;
   }
 
+  /* ---- votes and suggestions, shown only when the vote service answers ---- */
+  .vote, #suggest button{
+    font: inherit; font-size: 13px; color: var(--ink); background: transparent; cursor: pointer;
+    border: 1px solid var(--card-border); border-radius: 5px; padding: 7px 11px;
+  }
+  .vote:hover, #suggest button:hover{ border-color: var(--line); }
+  .vote[aria-pressed="true"]{ border-color: var(--accent); color: var(--accent); cursor: default; }
+  .vote[aria-disabled="true"], #suggest button[aria-disabled="true"]{ opacity: .55; }
+  #suggest-link{ color: var(--ink); font-size: 14px; text-underline-offset: 4px; }
+  #suggest{ margin-top: 34px; padding: 30px 34px 36px; scroll-margin-top: 110px; }
+  #suggest h2{ margin: 0 0 6px; font-size: 18px; }
+  #suggest p{ margin: 0 0 20px; font-size: 14px; color: var(--ink-dim); }
+  #suggest div{ display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; }
+  #suggest label{ flex: 1 1 220px; font-size: 13px; color: var(--ink-dim); }
+  #suggest input{
+    display: block; width: 100%; margin-top: 6px; font: inherit; font-size: 16px; color: var(--ink); background: transparent;
+    border: 1px solid var(--card-border); border-radius: 6px; padding: 10px 14px;
+  }
+  #suggest button{ font-size: 16px; padding: 10px 18px; }
+  #notice{ position: fixed; left: 50%; bottom: 20px; z-index: 20; transform: translateX(-50%); width: max-content; max-width: calc(100% - 36px); pointer-events: none; }
+  #human{ pointer-events: auto; }
+  #said{ margin: 0; padding: 11px 18px; font-size: 14px; background: var(--card-solid); border: 1px solid var(--card-border); border-radius: 6px; }
+  #said:empty{ visibility: hidden; }
+
   footer{ padding: 60px 24px 46px; text-align: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--ink-dim); }
 
   @media (max-width: 720px){
@@ -218,7 +242,7 @@
   </div>
 </header>
 
-<main id="main" class="wrap" data-plate="{{PLATE}}">
+<main id="main" class="wrap" data-plate="{{PLATE}}" data-votes-api="{{VOTES_API}}" data-site-key="{{SITE_KEY}}">
   <div class="intro">
     <div>
     <h1>{{TITLE}}</h1>
@@ -235,6 +259,7 @@
     <div class="tools">
       <input id="search" type="search" placeholder="{{SEARCH}}" aria-label="{{SEARCH}} by title, author or subject" autocomplete="off">
       {{ARRANGE}}
+      <a id="suggest-link" href="#suggest" hidden>Suggest a book</a>
     </div>
     <p id="found" role="status"></p>
     </div>
@@ -244,7 +269,19 @@
 {{GROUPS}}
   </div>
 
+  <form id="suggest" tabindex="-1" aria-labelledby="suggest-title" hidden>
+    <h2 id="suggest-title">Suggest a book</h2>
+    <p>Only I see suggestions. They do not appear on this page.</p>
+    <div>
+      <label>Title <input name="title" required maxlength="200" autocomplete="off"></label>
+      <label>Author (optional) <input name="author" maxlength="200" autocomplete="off"></label>
+      <button>Send</button>
+    </div>
+  </form>
+
 </main>
+
+<div id="notice"><div id="human"></div><p id="said" role="status"></p></div>
 
 <footer>Dr. Leucine &middot; Leonardo V. Castorina</footer>
 
@@ -333,6 +370,112 @@
     });
   });
   filter();
+})();
+
+/* ---------- votes and suggestions ---------- */
+(function(){
+  var config = document.getElementById('main').dataset;
+  if (!config.votesApi || !config.siteKey) return;
+  var form = document.getElementById('suggest');
+  var said = document.getElementById('said');
+  var voted = [], script, timer;
+  try { voted = JSON.parse(localStorage.getItem('drleucine-votes')) || []; } catch (e) {}
+
+  function say(text){
+    clearTimeout(timer);
+    said.textContent = text;
+    timer = setTimeout(function(){ said.textContent = ''; }, 8000);
+  }
+
+  /* Cloudflare's script loads on the first vote or suggestion, not on every visit */
+  function loadTurnstile(){
+    script = script || new Promise(function(resolve, reject){
+      var tag = document.createElement('script');
+      tag.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      tag.onload = resolve;
+      tag.onerror = function(){ script = null; tag.remove(); reject(new Error()); };
+      document.head.append(tag);
+    });
+    return script;
+  }
+
+  /* a token works once, so each request gets its own */
+  async function humanToken(){
+    await loadTurnstile();
+    var box = document.createElement('div'), id;
+    document.getElementById('human').append(box);
+    try {
+      return await new Promise(function(resolve, reject){
+        function fail(){ reject(new Error()); return true; }
+        id = turnstile.render(box, {
+          sitekey: config.siteKey, appearance: 'interaction-only', callback: resolve,
+          'error-callback': fail, 'timeout-callback': fail, 'unsupported-callback': fail
+        });
+      });
+    } finally {
+      if (id) turnstile.remove(id);
+      box.remove();
+    }
+  }
+
+  /* one request per button at a time; resolves to the status, or 0 when nothing got through */
+  async function send(button, path, data){
+    if (button.getAttribute('aria-disabled') === 'true') return 0;
+    button.setAttribute('aria-disabled', 'true');
+    try {
+      data.token = await humanToken();
+      var reply = await fetch(config.votesApi + path, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+      });
+      if (!reply.ok) say((await reply.json()).error);
+      return reply.status;
+    } catch (e) {
+      say('That did not go through. Try again later.');
+      return 0;
+    } finally {
+      button.removeAttribute('aria-disabled');
+    }
+  }
+
+  function addButton(book, count){
+    var id = book.dataset.id, title = book.querySelector('h3').textContent;
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'vote';
+    function show(){
+      var mine = voted.includes(id);
+      button.textContent = (mine ? 'Voted' : 'Vote') + (count ? ' · ' + count : '');
+      button.setAttribute('aria-pressed', String(mine));
+      button.setAttribute('aria-label', button.textContent + ', ' + title);
+    }
+    button.addEventListener('click', async function(){
+      if (voted.includes(id)) return;
+      var status = await send(button, '/votes', { book: id });
+      if (status !== 201 && status !== 409) return;
+      if (status === 201) count++;
+      voted.push(id);
+      try { localStorage.setItem('drleucine-votes', JSON.stringify(voted)); } catch (e) {}
+      show();
+    });
+    show();
+    book.append(button);
+  }
+
+  form.addEventListener('submit', async function(event){
+    event.preventDefault();
+    var status = await send(form.querySelector('button'), '/suggestions', { title: form.elements.title.value, author: form.elements.author.value });
+    if (status !== 201) return;
+    form.reset();
+    say('Thank you. I will take a look.');
+  });
+
+  fetch(config.votesApi + '/votes').then(function(reply){
+    if (!reply.ok) throw new Error();
+    return reply.json();
+  }).then(function(counts){
+    document.querySelectorAll('.book[data-id]').forEach(function(book){ addButton(book, counts[book.dataset.id] || 0); });
+    form.hidden = document.getElementById('suggest-link').hidden = false;
+  }).catch(function(){});
 })();
 </script>
 <script src="blueprint.js"></script>

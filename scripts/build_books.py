@@ -5,6 +5,7 @@
 """Build books.html and to-read.html from the vault, reading note frontmatter only so no note text is published."""
 
 import argparse
+import json
 import re
 import sys
 import unicodedata
@@ -17,6 +18,10 @@ import yaml
 SITE = Path(__file__).resolve().parent.parent
 TEMPLATE = Path(__file__).with_name("books.template.html")
 VAULT = Path.home() / "Documents" / "knowledgebase"
+
+# Votes and suggestions stay off the page until both are set. Both are public values.
+VOTES_API = ""
+TURNSTILE_SITE_KEY = ""
 
 # First match wins. A tag matches itself and anything nested under it, except
 # that "=tag" matches only itself. Raw tags never reach the page.
@@ -112,6 +117,11 @@ class Book:
         """Return a plain key for spotting the same book in two folders."""
         plain = unicodedata.normalize("NFKD", self.title).encode("ascii", "ignore").decode()
         return re.sub(r"[^a-z0-9]+", "-", plain.replace("'", "").lower()).strip("-")
+
+    @property
+    def votable(self) -> bool:
+        """Allow votes only on books not started, because a vote cannot change the others."""
+        return self.score is None and self.group != READING
 
 
 def frontmatter(path: Path) -> dict:
@@ -233,6 +243,8 @@ def card(book: Book) -> str:
         "kind": book.kind,
         "group": book.group,
     }
+    if book.votable:
+        data["id"] = book.slug
     attrs = "".join(f' data-{key}="{escape(str(value))}"' for key, value in data.items())
     return (
         f'<li class="book"{attrs}><div class="cover"><span aria-hidden="true">{escape(book.title)}</span>{image}</div>'
@@ -282,17 +294,21 @@ def render(page: str, read: list[Book], unread: list[Book]) -> str:
         "PLATE": "ANTIBODY_1IGY" if on_read else "TCR_1AO7",
         "ARRANGE": arrange if on_read else "",
         "GROUPS": "\n".join(groups),
+        "VOTES_API": "" if on_read else escape(VOTES_API),
+        "SITE_KEY": "" if on_read else escape(TURNSTILE_SITE_KEY),
     }
     return re.sub(r"\{\{(\w+)\}\}", lambda m: values[m[1]], TEMPLATE.read_text(encoding="utf-8"))
 
 
 def main() -> None:
-    """Write both pages next to index.html."""
+    """Write both pages next to index.html, and the list of books the vote Worker accepts."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--vault", type=Path, default=VAULT)
     read, unread = load_library(parser.parse_args().vault)
     for page, name in (("read", "books.html"), ("unread", "to-read.html")):
         (SITE / name).write_text(render(page, read, unread), encoding="utf-8")
+    ids = json.dumps([book.slug for book in unread if book.votable], indent=2)
+    (SITE / "worker" / "books.js").write_text(f"// Built by scripts/build_books.py.\nexport default {ids};\n", encoding="utf-8")
     print(f"books.html: {len(read)} read. to-read.html: {len(unread)} unread.")
     for book in [*read, *unread]:
         if book.subject == SUBJECTS["other"][0]:
