@@ -377,7 +377,7 @@
   if (!config.votesApi || !config.siteKey) return;
   var form = document.getElementById('suggest');
   var said = document.getElementById('said');
-  var voted = [], script, timer;
+  var voted = [], script, timer, early;
   try { voted = JSON.parse(localStorage.getItem('drleucine-votes')) || []; } catch (e) {}
 
   function say(text){
@@ -386,7 +386,7 @@
     timer = setTimeout(function(){ said.textContent = ''; }, 8000);
   }
 
-  /* Cloudflare's script loads on the first vote or suggestion, not on every visit */
+  /* Cloudflare's script loads when someone votes or uses the form, not on every visit */
   function loadTurnstile(){
     script = script || new Promise(function(resolve, reject){
       var tag = document.createElement('script');
@@ -417,12 +417,23 @@
     }
   }
 
+  /* start the human check while the visitor types; a token lasts five minutes, so replace it after four */
+  function startEarly(){
+    if (early && Date.now() - early.at < 240000) return;
+    early = { at: Date.now(), token: humanToken().catch(function(){}) };
+  }
+  async function takeToken(){
+    var ready = early && Date.now() - early.at < 240000 ? early.token : null;
+    early = null;
+    return (await ready) || humanToken();
+  }
+
   /* one request per button at a time; resolves to the status, or 0 when nothing got through */
   async function send(button, path, data){
     if (button.getAttribute('aria-disabled') === 'true') return 0;
     button.setAttribute('aria-disabled', 'true');
     try {
-      data.token = await humanToken();
+      data.token = await takeToken();
       var reply = await fetch(config.votesApi + path, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
       });
@@ -460,8 +471,12 @@
     book.append(button);
   }
 
+  form.elements.isbn.addEventListener('focus', startEarly);
+  form.elements.isbn.addEventListener('input', startEarly);
   form.addEventListener('submit', async function(event){
     event.preventDefault();
+    say('Checking the ISBN…');
+    clearTimeout(timer);
     var status = await send(form.querySelector('button'), '/suggestions', { isbn: form.elements.isbn.value });
     if (status !== 201) return;
     form.reset();
