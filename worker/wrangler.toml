@@ -9,4 +9,4 @@ SITE_ORIGIN = "https://drleucine.github.io"
 [[d1_databases]]
 binding = "DB"
 database_name = "drleucine-books"
-database_id = "" # printed by `wrangler d1 create drleucine-books`
+database_id = "02e24fc2-1460-49b2-9019-963d9b29b8e6"

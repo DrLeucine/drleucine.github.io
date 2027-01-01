@@ -20,8 +20,8 @@ TEMPLATE = Path(__file__).with_name("books.template.html")
 VAULT = Path.home() / "Documents" / "knowledgebase"
 
 # Votes and suggestions stay off the page until both are set. Both are public values.
-VOTES_API = ""
-TURNSTILE_SITE_KEY = ""
+VOTES_API = "https://drleucine-books.drleucine.workers.dev"
+TURNSTILE_SITE_KEY = "0x4AAAAAAHMPy1J5FTErk6L7"
 
 # First match wins. A tag matches itself and anything nested under it, except
 # that "=tag" matches only itself. Raw tags never reach the page.
