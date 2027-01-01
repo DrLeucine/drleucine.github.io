@@ -17,7 +17,7 @@ from pathlib import Path
 import yaml
 from build_books import SITE, VAULT, load_library, slug
 
-GENERATED = ["books.html", "to-read.html", "worker/books.js"]
+GENERATED = ["books.html", "to-read.html", "index.html", "worker/books.js"]
 WRANGLER = ["npx", "--yes", "wrangler@4.177.0"]
 # Homebrew's Node comes first, because wrangler does not run on the older one from CCP4.
 ENV = {**os.environ, "PATH": f"/opt/homebrew/bin:{os.environ['PATH']}"}
@@ -118,10 +118,23 @@ def rebuild(vault: Path) -> bool:
     return True
 
 
-def publish() -> None:
-    """Update the vote service first, so it accepts a new book before the page shows its button."""
+def snapshot() -> dict[str, str]:
+    """Read the built files, to notice edits made by hand while a question waits."""
+    return {name: (SITE / name).read_text(encoding="utf-8") for name in GENERATED}
+
+
+def check_built(built: dict[str, str]) -> None:
+    """Stop when anything except this build would go online."""
     check_site(*GENERATED)
+    if snapshot() != built:
+        sys.exit("A page was edited after the build. Commit your edit, then run this again.")
+
+
+def publish(built: dict[str, str]) -> None:
+    """Update the vote service first, so it accepts a new book before the page shows its button."""
+    check_built(built)
     subprocess.run([*WRANGLER, "deploy"], cwd=SITE / "worker", env=ENV, check=True)
+    check_built(built)
     git("commit", "-S", "-m", "chore: update book lists", "--", *GENERATED)
     git("push", "origin", "master")
     print("Published. The site updates in about a minute.")
@@ -129,11 +142,12 @@ def publish() -> None:
 
 def check_site(*ignored: str) -> None:
     """Stop when publishing would include work other than the book lists."""
+    # The slow step comes first, so an edit made during it is still seen below.
+    git("fetch", "-q", "origin", "master")
     other = [".", *(f":(exclude){name}" for name in ignored)]
     unfinished = git("status", "--porcelain", "--untracked-files=no", "--", *other)
     if git("branch", "--show-current").strip() != "master" or unfinished:
         sys.exit("The website folder has unfinished work. Commit it, or switch to master, then run this again.")
-    git("fetch", "-q", "origin", "master")
     if waiting := git("log", "--format=%h %s", "origin/master..HEAD"):
         sys.exit(f"These commits are not online yet. Push them, then run this again:\n{waiting}")
     if git("log", "--format=%h", "HEAD..origin/master"):
@@ -147,15 +161,25 @@ def main() -> None:
     vault = parser.parse_args().vault
     check_site()
     review_suggestions(vault)
+    # The questions can wait for hours, and the rebuild must not mix with an edit made meanwhile.
+    check_site()
+    built: dict[str, str] = {}
     try:
-        if not rebuild(vault):
+        changed = rebuild(vault)
+        built = snapshot()
+        if not changed:
             print("The website is up to date.")
         elif ask("Publish these changes to your website?"):
-            publish()
+            publish(built)
         else:
             print("Nothing published.")
     finally:
-        git("restore", "--staged", "--worktree", *GENERATED)
+        # index.html is handwritten around its book list, so an edit made since the build stays.
+        now = snapshot()
+        if mine := [name for name in GENERATED if built and now[name] != built[name]]:
+            print(f"Kept your edits in {', '.join(mine)}.")
+        if rest := [name for name in GENERATED if name not in mine]:
+            git("restore", "--staged", "--worktree", *rest)
 
 
 if __name__ == "__main__":

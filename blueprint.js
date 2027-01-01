@@ -118,7 +118,7 @@ const PLATES={"MHC_1AO7":{"pdb":"1AO7","name":"MHC CLASS I : PEPTIDE","view":"PL
     setPlate(best);
     if (reduce){ cur.a = 1; prev = null; render(); }
     navLinks.forEach(function(a){
-      a.setAttribute('aria-current', a.getAttribute('href') === '#' + best.id ? 'true' : 'false');
+      a.setAttribute('aria-current', (a.dataset.section || a.hash.slice(1)) === best.id ? 'true' : 'false');
     });
   }
   window.addEventListener('scroll', syncSection, { passive: true });

@@ -97,6 +97,9 @@ OPEN_LIBRARY = {
 }
 
 READ, READING, NEXT = "Highest rated first", "Reading now", "Next up"
+# Covers that fit in one row at the top of the book pages and on the home page.
+ROW = 5
+START, END = "<!-- books:start, written by scripts/build_books.py -->", "<!-- books:end -->"
 
 
 def slug(title: str) -> str:
@@ -230,18 +233,25 @@ def load_library(vault: Path) -> tuple[list[Book], list[Book]]:
     return read, unread
 
 
-def card(book: Book) -> str:
-    """Render one book as a cover with its title, author and star rating."""
+def cover(book: Book) -> str:
+    """Render a cover over its title, which shows when the picture does not load."""
     image = (
         f'<img src="{escape(book.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">'
         if book.cover.startswith("https://")
         else ""
     )
-    stars = (
-        ""
-        if book.score is None
-        else f'<span class="stars" role="img" aria-label="{book.score / 2:g} out of 5 stars" style="--score:{book.score}"></span>'
-    )
+    return f'<div class="cover"><span aria-hidden="true">{escape(book.title)}</span>{image}</div>'
+
+
+def stars(book: Book) -> str:
+    """Render a score as stars, or nothing for an unread book."""
+    if book.score is None:
+        return ""
+    return f'<span class="stars" role="img" aria-label="{book.score / 2:g} out of 5 stars" style="--score:{book.score}"></span>'
+
+
+def card(book: Book) -> str:
+    """Render one book as a cover with its title, author and star rating."""
     note = '<span class="note">Did not finish</span>' if book.gave_up else ""
     data = {
         "subject": book.subject,
@@ -252,18 +262,57 @@ def card(book: Book) -> str:
         data["id"] = book.slug
     attrs = "".join(f' data-{key}="{escape(str(value))}"' for key, value in data.items())
     return (
-        f'<li class="book"{attrs}><div class="cover"><span aria-hidden="true">{escape(book.title)}</span>{image}</div>'
-        f'<h3>{escape(book.title)}</h3><p class="author">{escape(book.author)}</p>{stars}{note}</li>'
+        f'<li class="book"{attrs}>{cover(book)}'
+        f'<h3>{escape(book.title)}</h3><p class="author">{escape(book.author)}</p>{stars(book)}{note}</li>'
     )
 
 
-def fan(books: list[Book]) -> str:
-    """Render a few covers as the page's opening picture, hidden from screen readers as the grid repeats them."""
-    return "".join(
-        f'<img src="{escape(book.cover)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">'
-        for book in books
-        if book.cover
+def open_now(unread: list[Book]) -> tuple[list[Book], list[Book]]:
+    """Split off the open books that fit in the top row; any others stay in the list."""
+    top = [b for b in unread if b.group == READING][:ROW]
+    return top, [b for b in unread if b not in top]
+
+
+def opening(books: list[Book]) -> str:
+    """Render the open books as covers only, with their names on hover and for screen readers."""
+    if not books:
+        return ""
+    names = [escape(f"{book.title}, {book.author}") for book in books]
+    row = "".join(f'<li title="{name}"><span class="sr">{name}</span>{cover(book)}</li>' for name, book in zip(names, books))
+    return f'<section class="reading" aria-labelledby="reading-title"><h2 id="reading-title">{READING}</h2><ul>{row}</ul></section>'
+
+
+def small(book: Book) -> str:
+    """Render one book for the home page."""
+    return (
+        f'<li>{cover(book)}<div><span class="book-title">{escape(book.title)}</span>'
+        f'<span class="book-author">{escape(book.author)}</span>{stars(book)}</div></li>'
     )
+
+
+def render_home(page: str, read: list[Book], unread: list[Book]) -> str:
+    """Fill the Books section between its markers, leaving the rest of the handwritten page alone."""
+    before, rest = page.split(START)
+    _, after = rest.split(END)
+    top, waiting = open_now(unread)
+    lead = top or [b for b in unread if b.group == NEXT][:ROW]
+    size = " many" if len(lead) > 2 else ""
+    return f"""{before}{START}
+        <div class="shelf{size}">
+          <div>
+            <h3>{READING if top else NEXT}</h3>
+            <ul class="lead{" five" if len(lead) == ROW else ""}">{"".join(map(small, lead))}</ul>
+          </div>
+          <div>
+            <h3>Highest rated</h3>
+            <ul class="rated">{"".join(map(small, read[:3]))}</ul>
+          </div>
+        </div>
+        <div class="book-links">
+          <a class="btn secondary" href="books.html">Books I've read <span>{len(read)}</span></a>
+          <a class="btn secondary" href="to-read.html">Books I want to read <span>{len(waiting)}</span></a>
+        </div>
+        {END}{after}"""
 
 
 def group(label: str, books: list[Book]) -> str:
@@ -278,7 +327,8 @@ def group(label: str, books: list[Book]) -> str:
 def render(page: str, read: list[Book], unread: list[Book]) -> str:
     """Fill the shared template for one page."""
     on_read = page == "read"
-    shown = read if on_read else unread
+    top, waiting = open_now(unread)
+    shown = read if on_read else waiting
     groups = [group(name, [b for b in shown if b.group == name]) for name in dict.fromkeys(b.group for b in shown)]
     ways = [("group", "Score"), ("subject", "Subject")]
     buttons = "".join(
@@ -290,12 +340,11 @@ def render(page: str, read: list[Book], unread: list[Book]) -> str:
         "FILE": "books.html" if on_read else "to-read.html",
         "TITLE": "Books I've read" if on_read else "Books I want to read",
         "READ_COUNT": str(len(read)),
-        "UNREAD_COUNT": str(len(unread)),
+        "UNREAD_COUNT": str(len(waiting)),
         "READ_CURRENT": ' aria-current="page"' if on_read else "",
         "UNREAD_CURRENT": "" if on_read else ' aria-current="page"',
         "SEARCH": "Search books I've read" if on_read else "Search books I want to read",
-        "FAN": fan(read[:3] if on_read else [b for b in unread if b.group == NEXT][:3]),
-        "FAN_NOTE": "Fig. 1. My top three" if on_read else "Fig. 1. Next up",
+        "READING": opening(top),
         "PLATE": "ANTIBODY_1IGY" if on_read else "TCR_1AO7",
         "ARRANGE": arrange if on_read else "",
         "GROUPS": "\n".join(groups),
@@ -306,12 +355,14 @@ def render(page: str, read: list[Book], unread: list[Book]) -> str:
 
 
 def main() -> None:
-    """Write both pages next to index.html, and the list of books the vote Worker accepts."""
+    """Write both pages, the Books section of index.html, and the list of books the vote Worker accepts."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--vault", type=Path, default=VAULT)
     read, unread = load_library(parser.parse_args().vault)
     for page, name in (("read", "books.html"), ("unread", "to-read.html")):
         (SITE / name).write_text(render(page, read, unread), encoding="utf-8")
+    home = SITE / "index.html"
+    home.write_text(render_home(home.read_text(encoding="utf-8"), read, unread), encoding="utf-8")
     ids = json.dumps([book.slug for book in unread if book.votable], indent=2)
     (SITE / "worker" / "books.js").write_text(f"// Built by scripts/build_books.py.\nexport default {ids};\n", encoding="utf-8")
     print(f"books.html: {len(read)} read. to-read.html: {len(unread)} unread.")

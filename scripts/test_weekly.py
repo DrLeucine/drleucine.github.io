@@ -93,7 +93,7 @@ def site(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     site = tmp_path / "site"
     (site / "scripts").mkdir(parents=True)
     (site / "worker").mkdir()
-    for name in [*weekly.GENERATED, "index.html"]:
+    for name in [*weekly.GENERATED, "worker/worker.js"]:
         (site / name).write_text("old\n", encoding="utf-8")
     build = f"from pathlib import Path\nfor name in {weekly.GENERATED}: Path({str(site)!r}, name).write_text('<h3>New</h3>')\n"
     (site / "scripts/build_books.py").write_text(build, encoding="utf-8")
@@ -120,20 +120,70 @@ def test_publish_commits_only_the_generated_files(site, monkeypatch):
     assert run(site, "show", "--name-only", "--format=").split() == sorted(weekly.GENERATED)
 
 
-@pytest.mark.parametrize("command", [("add", "index.html"), ("commit", "-S", "-qm", "wip: not ready", "index.html")])
-def test_work_done_while_the_question_waits_is_not_published(site, monkeypatch, command):
+@pytest.mark.parametrize("name", ["index.html", "worker/worker.js"])
+@pytest.mark.parametrize("command", [(), ("add", "."), ("commit", "-S", "-qam", "wip: not ready")])
+def test_work_done_while_the_question_waits_is_kept_and_not_published(site, monkeypatch, name, command):
     def do_my_own_work(question: str) -> str:
-        (site / "index.html").write_text("mine\n", encoding="utf-8")
-        run(site, *command)
+        (site / name).write_text("mine\n", encoding="utf-8")
+        if command:
+            run(site, *command)
         return "y"
 
     monkeypatch.setattr("builtins.input", do_my_own_work)
     monkeypatch.setattr(weekly, "WRANGLER", ["false"])
     with pytest.raises(SystemExit):
         weekly.main()
-    assert (site / "index.html").read_text(encoding="utf-8") == "mine\n"
+    assert (site / name).read_text(encoding="utf-8") == "mine\n"
     assert "update book lists" not in run(site, "log", "--format=%s")
-    assert run(site, "status", "--porcelain", *weekly.GENERATED) == ""
+    assert run(site, "status", "--porcelain", *(built for built in weekly.GENERATED if built != name)) == ""
+
+
+@pytest.mark.parametrize("build", ["works", "fails"])
+def test_an_edit_made_during_the_suggestions_is_kept(site, monkeypatch, build):
+    if build == "fails":
+        (site / "scripts/build_books.py").write_text("raise SystemExit(1)\n", encoding="utf-8")
+        run(site, "commit", "-S", "-qam", "break the build")
+        run(site, "update-ref", "refs/remotes/origin/master", "HEAD")
+    monkeypatch.setattr(weekly, "review_suggestions", lambda vault: (site / "index.html").write_text("mine\n", encoding="utf-8"))
+    monkeypatch.setattr("builtins.input", lambda question: "n")
+    with pytest.raises(SystemExit):
+        weekly.main()
+    assert (site / "index.html").read_text(encoding="utf-8") == "mine\n"
+
+
+@pytest.mark.parametrize("work", ["echo mine > ../index.html", "git commit -S -q --allow-empty -m 'wip: not ready'"])
+def test_work_done_during_the_deploy_is_not_published(site, monkeypatch, work):
+    pushed = []
+    fake = weekly.git
+    monkeypatch.setattr(weekly, "git", lambda *args: pushed.append(args) if args[0] == "push" else fake(*args))
+    monkeypatch.setattr(weekly, "WRANGLER", ["sh", "-c", work])
+    monkeypatch.setattr("builtins.input", lambda question: "y")
+    with pytest.raises(SystemExit):
+        weekly.main()
+    assert pushed == [] and "update book lists" not in run(site, "log", "--format=%s")
+    if "index.html" in work:
+        assert (site / "index.html").read_text(encoding="utf-8") == "mine\n"
+
+
+@pytest.mark.parametrize(("fetch", "name"), [(2, "index.html"), (3, "worker/worker.js")])
+def test_an_edit_made_while_github_answers_is_kept_and_not_published(site, monkeypatch, fetch, name):
+    fetches = []
+    fake = weekly.git
+
+    def slow_git(*args: str) -> str:
+        if args[0] == "fetch":
+            fetches.append(args)
+            if len(fetches) == fetch:
+                (site / name).write_text("mine\n", encoding="utf-8")
+        return fake(*args)
+
+    monkeypatch.setattr(weekly, "git", slow_git)
+    monkeypatch.setattr(weekly, "WRANGLER", ["sh", "-c", "touch ../deployed"])
+    monkeypatch.setattr("builtins.input", lambda question: "y")
+    with pytest.raises(SystemExit):
+        weekly.main()
+    assert (site / name).read_text(encoding="utf-8") == "mine\n"
+    assert not (site / "deployed").exists() and "update book lists" not in run(site, "log", "--format=%s")
 
 
 def test_commits_that_are_not_online_stop_the_script(site, monkeypatch):
