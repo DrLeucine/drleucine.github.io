@@ -296,13 +296,14 @@ def render_home(page: str, read: list[Book], unread: list[Book]) -> str:
     _, after = rest.split(END)
     top, waiting = open_now(unread)
     lead = top or [b for b in unread if b.group == NEXT][:ROW]
-    size = " many" if len(lead) > 2 else ""
-    return f"""{before}{START}
-        <div class="shelf{size}">
+    size = "" if 0 < len(lead) < 3 else " many"
+    left = f"""
           <div>
             <h3>{READING if top else NEXT}</h3>
             <ul class="lead{" five" if len(lead) == ROW else ""}">{"".join(map(small, lead))}</ul>
-          </div>
+          </div>"""
+    return f"""{before}{START}
+        <div class="shelf{size}">{left if lead else ""}
           <div>
             <h3>Highest rated</h3>
             <ul class="rated">{"".join(map(small, read[:3]))}</ul>

@@ -30,6 +30,12 @@ def test_home_shows_what_is_next_when_nothing_is_open():
     assert "Next up" in page and "Queued" in page and "Reading now" not in page
 
 
+def test_home_leaves_out_an_empty_block():
+    page = bb.render_home(HOME, READ, [])
+    assert "Next up" not in page and "Reading now" not in page and 'class="lead' not in page
+    assert "Highest rated" in page and "Read 0" in page
+
+
 def test_five_open_books_fit_and_a_sixth_stays_in_the_list():
     unread = reading(6) + NEXT
     home, page = bb.render_home(HOME, READ, unread), bb.render("unread", READ, unread)
