@@ -31,9 +31,36 @@ async function isHuman(token, secret) {
   return (await reply.json()).success === true;
 }
 
-/** Replace control characters, so a suggestion is safe to print in a terminal. */
+/** Replace control characters and cut long text, so a suggestion is safe to print in a terminal. */
 function clean(text) {
-  return String(text ?? "").replace(/[\p{Cc}\p{Cf}\s]+/gu, " ").trim();
+  return String(text ?? "").replace(/[\p{Cc}\p{Cf}\s]+/gu, " ").trim().slice(0, MAX_TEXT);
+}
+
+/** Return the last digit that makes twelve digits a valid ISBN-13. */
+function checkDigit(twelve) {
+  const sum = [...twelve].reduce((total, digit, i) => total + digit * (i % 2 ? 3 : 1), 0);
+  return String((10 - (sum % 10)) % 10);
+}
+
+/** Return the ISBN-13 for a valid ISBN-10 or ISBN-13, or null when the number has a mistake. */
+function isbn13(text) {
+  const code = String(text ?? "").replace(/[\s\p{Pd}]/gu, "").toUpperCase();
+  if (/^97[89]\d{10}$/.test(code)) return checkDigit(code.slice(0, 12)) === code[12] ? code : null;
+  if (!/^\d{9}[\dX]$/.test(code)) return null;
+  const sum = [...code].reduce((total, digit, i) => total + (digit === "X" ? 10 : digit) * (10 - i), 0);
+  const twelve = `978${code.slice(0, 9)}`;
+  return sum % 11 === 0 ? twelve + checkDigit(twelve) : null;
+}
+
+/** Find the book on Open Library, so the stored title and author never come from the visitor. */
+async function findBook(isbn) {
+  const reply = await fetch(`https://openlibrary.org/search.json?isbn=${isbn}&fields=title,author_name&limit=1`, {
+    headers: { "User-Agent": "book-suggestions" },
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!reply.ok) throw new Error(`Open Library replied ${reply.status}`);
+  const [book] = (await reply.json()).docs;
+  return book && { title: clean(book.title), author: clean(book.author_name?.join(", ")) };
 }
 
 async function countVotes(db) {
@@ -57,13 +84,15 @@ async function vote(db, book, visitor, day) {
     : [429, { error: "That is enough votes for today. Come back tomorrow." }];
 }
 
-async function suggest(db, title, author, visitor, day) {
+async function suggest(db, isbn, visitor, day) {
+  const book = await findBook(isbn);
+  if (!book) return [404, { error: "I cannot find a book with this ISBN. Check the number." }];
   const added = await db
     .prepare(
-      `INSERT INTO suggestions (title, author, visitor, day) SELECT ?1, ?2, ?3, ?4
-       WHERE (SELECT COUNT(*) FROM suggestions WHERE visitor = ?3 AND day = ?4) < ?5`,
+      `INSERT INTO suggestions (isbn, title, author, visitor, day) SELECT ?1, ?2, ?3, ?4, ?5
+       WHERE (SELECT COUNT(*) FROM suggestions WHERE visitor = ?4 AND day = ?5) < ?6`,
     )
-    .bind(title, author, visitor, day, SUGGESTIONS_PER_DAY)
+    .bind(isbn, book.title, book.author, visitor, day, SUGGESTIONS_PER_DAY)
     .run();
   return added.meta.changes ? [201, {}] : [429, { error: "That is enough suggestions for today. Come back tomorrow." }];
 }
@@ -77,17 +106,14 @@ async function handle(request, env) {
   const ip = request.headers.get("CF-Connecting-IP");
   if (!ip || request.headers.get("Origin") !== env.SITE_ORIGIN) return [403, { error: "Refused." }];
   const body = (await request.json().catch(() => null)) ?? {};
-  const title = clean(body.title);
-  const author = clean(body.author);
+  const isbn = isbn13(body.isbn);
   if (pathname === "/votes" && !BOOKS.includes(body.book)) return [404, { error: "This book is not on the list." }];
-  if (pathname === "/suggestions" && (!title || title.length > MAX_TEXT || author.length > MAX_TEXT)) {
-    return [400, { error: `Give a title. Title and author can have up to ${MAX_TEXT} characters each.` }];
-  }
+  if (pathname === "/suggestions" && !isbn) return [400, { error: "This is not a valid ISBN. Check the number." }];
   if (!(await isHuman(body.token, env.TURNSTILE_SECRET))) return [403, { error: "The spam check failed. Try again." }];
 
   const visitor = await visitorId(ip, env.VOTER_SECRET);
   const day = new Date().toISOString().slice(0, 10);
-  return pathname === "/votes" ? vote(env.DB, body.book, visitor, day) : suggest(env.DB, title, author, visitor, day);
+  return pathname === "/votes" ? vote(env.DB, body.book, visitor, day) : suggest(env.DB, isbn, visitor, day);
 }
 
 export default {

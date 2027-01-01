@@ -187,7 +187,7 @@
   #suggest h2{ margin: 0 0 6px; font-size: 18px; }
   #suggest p{ margin: 0 0 20px; font-size: 14px; color: var(--ink-dim); }
   #suggest div{ display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; }
-  #suggest label{ flex: 1 1 220px; font-size: 13px; color: var(--ink-dim); }
+  #suggest label{ flex: 0 1 320px; font-size: 13px; color: var(--ink-dim); }
   #suggest input{
     display: block; width: 100%; margin-top: 6px; font: inherit; font-size: 16px; color: var(--ink); background: transparent;
     border: 1px solid var(--card-border); border-radius: 6px; padding: 10px 14px;
@@ -350,10 +350,9 @@
 
   <form id="suggest" tabindex="-1" aria-labelledby="suggest-title" hidden>
     <h2 id="suggest-title">Suggest a book</h2>
-    <p>Only I see suggestions. They do not appear on this page.</p>
+    <p id="isbn-help">Type the ISBN, the number above the barcode on the back cover. Only I see suggestions.</p>
     <div>
-      <label>Title <input name="title" required maxlength="200" autocomplete="off"></label>
-      <label>Author (optional) <input name="author" maxlength="200" autocomplete="off"></label>
+      <label>ISBN <input name="isbn" required maxlength="20" autocomplete="off" aria-describedby="isbn-help"></label>
       <button>Send</button>
     </div>
   </form>
@@ -542,7 +541,7 @@
 
   form.addEventListener('submit', async function(event){
     event.preventDefault();
-    var status = await send(form.querySelector('button'), '/suggestions', { title: form.elements.title.value, author: form.elements.author.value });
+    var status = await send(form.querySelector('button'), '/suggestions', { isbn: form.elements.isbn.value });
     if (status !== 201) return;
     form.reset();
     say('Thank you. I will take a look.');

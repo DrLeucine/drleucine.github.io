@@ -8,6 +8,7 @@ CREATE INDEX IF NOT EXISTS votes_by_visitor ON votes (visitor, day);
 
 CREATE TABLE IF NOT EXISTS suggestions (
   id INTEGER PRIMARY KEY,
+  isbn TEXT NOT NULL DEFAULT '',
   title TEXT NOT NULL,
   author TEXT NOT NULL,
   visitor TEXT NOT NULL,
